@@ -47,6 +47,7 @@ def casscf(mf, ncas, nstates):
     if nstates > 1:
         mc = mc.state_average_([1.0 / nstates] * nstates)
     mc.conv_tol = 1e-11
+    mc.conv_tol_grad = 1e-8
     mc.verbose = 0
     mc.kernel()
     return mc
@@ -58,7 +59,8 @@ def embed(mf, method, ncas, nstates, **kw):
     ints = LocalIntegrals(mf, list(range(mol.nao_nr())), 'meta_lowdin')
     dmet = DMET(ints, make_fragments(mol, ints, [list(range(mol.natm))]), False,
                 method=method, ncas=ncas, nelecas=ncas, sa_nstates=nstates,
-                sc_method='NONE', casscf_kwargs={'conv_tol': 1e-11}, verbose=0, **kw)
+                sc_method='NONE', casscf_kwargs={'conv_tol': 1e-11, 'conv_tol_grad': 1e-8},
+                verbose=0, **kw)
     dmet.oneshot()
     return dmet
 
