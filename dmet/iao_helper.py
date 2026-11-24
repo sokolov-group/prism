@@ -42,6 +42,17 @@ def construct_p_list(mol, pmol):
     return p_list
 
 
+def _is_cell(mol):
+    return getattr(mol, 'pbc_intor', None) is not None
+
+
+def _ovlp(mol):
+    # Overlap including periodic images for a Cell.
+    if _is_cell(mol):
+        return np.asarray(mol.pbc_intor('int1e_ovlp', hermi=1))
+    return mol.intor_symmetric('int1e_ovlp')
+
+
 def orthogonalize_iao(coeff, ovlp):
     # Knizia, JCTC 9, 4834-4843, 2013, appendix C, third equation
     eigs, vecs = scipy.linalg.eigh(coeff.T @ ovlp @ coeff)
@@ -55,7 +66,15 @@ def _build_pmol_with_ghosts(mol, minao=None):
     if minao is None:
         minao = 'gth-szv-molopt-sr' if getattr(mol, 'pseudo', None) else 'minao'
     aoslice = mol.aoslice_by_atom()
-    pmol = pyscf.gto.Mole()
+    if _is_cell(mol):
+        import pyscf.pbc.gto
+        pmol = pyscf.pbc.gto.Cell()
+        pmol.a = mol.lattice_vectors()
+        pmol.dimension = mol.dimension
+        pmol.low_dim_ft_type = mol.low_dim_ft_type
+        pmol.precision = mol.precision
+    else:
+        pmol = pyscf.gto.Mole()
     pmol.unit = 'Bohr'
     pmol.atom = [mol._atom[ia] for ia, (_, _, s, e) in enumerate(aoslice) if e > s]
     pmol.pseudo = getattr(mol, 'pseudo', None)
@@ -74,9 +93,13 @@ def _iao_with_pmol(mol, ao2occ, pmol):
     from pyscf import gto, scf
     from pyscf.lo.orth import vec_lowdin
 
-    s1 = mol.intor_symmetric('int1e_ovlp')
-    s2 = pmol.intor_symmetric('int1e_ovlp')
-    s12 = gto.mole.intor_cross('int1e_ovlp', mol, pmol)
+    s1 = _ovlp(mol)
+    s2 = _ovlp(pmol)
+    if _is_cell(mol):
+        from pyscf.pbc.gto import cell as pbccell
+        s12 = np.asarray(pbccell.intor_cross('int1e_ovlp', mol, pmol))
+    else:
+        s12 = gto.mole.intor_cross('int1e_ovlp', mol, pmol)
 
     s2cd = scipy.linalg.cho_factor(s2)
     ctild = scipy.linalg.cho_solve(s2cd, np.dot(s12.T, ao2occ))
@@ -95,9 +118,20 @@ def _iao_with_pmol(mol, ao2occ, pmol):
     return p12 + 2 * (ccs1 @ ccs2 @ p12) - np.dot(ccs1, p12) - np.dot(ccs2, p12)
 
 
+def _atom_by_population(mol, ao2loc):
+    # Atom carrying the largest Mulliken population of each orbital.
+    pop = ao2loc * (_ovlp(mol) @ ao2loc)
+    atom_pop = np.array([pop[p0:p1].sum(axis=0)
+                         for _, _, p0, p1 in mol.aoslice_by_atom()])
+    return np.argmax(atom_pop, axis=0)
+
+
 def resort_orbitals(mol, ao2loc):
     # Sort the orbitals according to the atom list.
     norb = mol.nao_nr()
+    if _is_cell(mol):
+        # A Cell assigns each orbital to an atom by population.
+        return ao2loc[:, np.argsort(_atom_by_population(mol, ao2loc), kind='stable')]
     coords = np.zeros((norb, 3), dtype=float)
     rvec = mol.intor('int1e_r', comp=3)
     for cart in range(3):
@@ -137,7 +171,7 @@ def construct_iao(mol, mf):
         ao2occ = mf.mo_coeff[:, mf.mo_occ > 0.5]
 
     pmol = _build_pmol_with_ghosts(mol)
-    S1 = mol.intor_symmetric('int1e_ovlp')
+    S1 = _ovlp(mol)
     ao2iao = _iao_with_pmol(mol, ao2occ, pmol)
     ao2iao = orthogonalize_iao(ao2iao, S1)
     return ao2iao, S1, pmol

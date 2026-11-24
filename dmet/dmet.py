@@ -106,7 +106,7 @@ class DMET:
         # Full-system fit for the perturbation-theory integrals, set by 'auxbasis'.
         _pt_kwargs = {'QD-NEVPT2': self.qdnevpt2_kwargs, 'PC-NEVPT2': self.pcnevpt2_kwargs,
                       'MR-ADC': self.mradc_kwargs}.get(method, {})
-        self.pt_df = (df.DF(self.ints.mol, _pt_kwargs['auxbasis'])
+        self.pt_df = (_make_pt_df(self.ints.mol, _pt_kwargs['auxbasis'])
                       if 'auxbasis' in _pt_kwargs else None)
         # Bath truncation: None = full symmetric bath; int = keep at most that many per fragment.
         if n_bath_orbs is None:
@@ -244,6 +244,10 @@ class DMET:
                 warnings.warn(
                     "scf_stability is skipped when no_kernel=True; no embedded SCF "
                     "solution is produced to test.", UserWarning)
+        if self.method in ('QD-NEVPT2', 'PC-NEVPT2') and _is_periodic(self.ints):
+            warnings.warn(
+                "Oscillator strengths need dipole integrals, which a periodic Cell does "
+                "not define; they are reported as zero.", UserWarning)
         if self.method in _cas_methods and self.cas_select == 'energy':
             warnings.warn(
                 "cas_select='energy' (the default) selects the active space by "
@@ -293,6 +297,14 @@ class DMET:
                 f"Method '{self.method}' does not support parallel=True: it returns the "
                 f"CASSCF and Prism objects needed for analysis, and those cannot be sent "
                 f"back from a worker process. Use parallel=False.")
+
+        _nevpt_kwargs = {**self.qdnevpt2_kwargs, **self.pcnevpt2_kwargs}
+        if _is_periodic(self.ints) and (
+                _nevpt_kwargs.get('soc') or _nevpt_kwargs.get('compute_ntos')
+                or self.mradc_kwargs.get('compute_dyson')):
+            raise ValueError(
+                "soc, compute_ntos and compute_dyson evaluate molecular integrals and are "
+                "not available for a periodic Cell.")
 
         for frag_idx, fragment in enumerate(self.fragments):
             if np.any(np.asarray(fragment) < 0):
@@ -647,6 +659,8 @@ class DMET:
     def _attach_spin_pop_transform(self, qdnevpt2_res, frag_idx):
         # AO-basis data so nevpt.analyze() partitions the embedded spin density
         # over the atoms. Exact for a single fragment spanning every orbital.
+        if getattr(self.ints, 'ao2loc', None) is None:
+            return
         nevpt = qdnevpt2_res['nevpt']
         mo_emb = qdnevpt2_res['mc'].mo_coeff
         nevpt.spin_pop_mo = self.ints.ao2loc @ self.dmet_orbs[frag_idx] @ mo_emb
@@ -1183,6 +1197,20 @@ class DMET:
 
         self.do_exact(self.mu_imp)
         return self.energy
+
+
+def _is_periodic(ints):
+    return getattr(ints.mol, 'pbc_intor', None) is not None
+
+
+def _make_pt_df(mol, auxbasis):
+    # Full-system fit for the perturbation-theory integrals; Gaussian fit for a Cell.
+    if getattr(mol, 'pbc_intor', None) is not None:
+        from pyscf.pbc import df as pbcdf
+        pt_df = pbcdf.GDF(mol)
+        pt_df.auxbasis = auxbasis
+        return pt_df
+    return df.DF(mol, auxbasis)
 
 
 def make_fragments(mol, my_ints, atom_groups):

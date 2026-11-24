@@ -18,7 +18,7 @@
 #
 
 import numpy as np
-from pyscf import ao2mo, lo
+from pyscf import ao2mo, lib, lo
 from pyscf.ao2mo import _ao2mo
 from pyscf.lo import nao, orth
 from pyscf.tools import molden
@@ -40,9 +40,16 @@ class LocalIntegrals:
         self.mol = mf.mol
         self.mf = mf
         self.e_hf = mf.e_tot
+        # A pyscf.pbc Cell at the Gamma point; its integrals include the periodic images.
+        self.periodic = getattr(self.mol, 'pbc_intor', None) is not None
+        if self.periodic:
+            _check_gamma_point(mf)
         _dm = mf.make_rdm1()
         _hcore = mf.get_hcore()
-        self.ovlp = self.mol.intor_symmetric('int1e_ovlp')
+        if self.periodic:
+            self.ovlp = np.asarray(mf.get_ovlp())
+        else:
+            self.ovlp = self.mol.intor_symmetric('int1e_ovlp')
         # ROHF is spin-resolved in the density but keeps one set of orbitals, so the
         # density and the Fock build are selected on different quantities.
         self.full_dm_ao = _dm[0] + _dm[1] if _dm.ndim == 3 else _dm
@@ -59,6 +66,11 @@ class LocalIntegrals:
         else:  # RHF/ROHF/RKS
             SC = np.dot(self.ovlp, mf.mo_coeff)
             self.full_fock_ao = SC @ np.diag(mf.mo_energy) @ SC.T
+        # Ewald exchange term of a periodic mean field: removed from the Fock matrix and
+        # restored in the constant, so the embedding uses the bare density-fitted ERIs.
+        self.madelung = _ewald_exxdiv_madelung(mf) if self.periodic else 0.0
+        if self.madelung != 0.0:
+            self.full_fock_ao = self.full_fock_ao + self.madelung * _exxdiv_fock_shift(mf, self.ovlp)
         self.full_jk_ao = self.full_fock_ao - _hcore
 
         self._which = localization_type
@@ -90,6 +102,10 @@ class LocalIntegrals:
                         "Boys localization requires a single set of spatial orbitals. "
                         "Use 'meta_lowdin' or 'iao' for UHF references."
                     )
+                if self.periodic:
+                    raise NotImplementedError(
+                        "Boys localization needs the position operator, which is not "
+                        "periodic. Use 'meta_lowdin', 'lowdin' or 'iao' for a Cell.")
                 self.ao2loc = mf.mo_coeff[:, self.active == 1]
             if self.norb == self.mol.nao_nr():
                 # Be (Z=4) needs an explicit valence shell for meta_lowdin to span the minimal
@@ -138,17 +154,23 @@ class LocalIntegrals:
             self.frozen_dm_mo = _mo_occ.copy()
             self.frozen_dm_mo[self.active == 1] = 0
             self.frozen_dm_ao = mf.mo_coeff @ np.diag(self.frozen_dm_mo) @ mf.mo_coeff.T
-            _v_frozen = mf.get_veff(self.mol, self.frozen_dm_ao)
+            _v_frozen = self._get_veff(self.frozen_dm_ao)
             self.frozen_jk_ao = _v_frozen[0] if _v_frozen.ndim == 3 else _v_frozen
         self.frozen_oei_ao = self.full_fock_ao - self.full_jk_ao + self.frozen_jk_ao
 
         self.active_const = mf.energy_nuc() + np.einsum(
             'ij,ij->', self.frozen_oei_ao - 0.5 * self.frozen_jk_ao, self.frozen_dm_ao)
+        # Ewald exchange energy, -m/2 per electron.
+        self.active_const -= 0.5 * self.madelung * self.mol.nelectron
         self.active_oei = self.ao2loc.T @ self.frozen_oei_ao @ self.ao2loc
         self.active_fock = self.ao2loc.T @ self.full_fock_ao @ self.ao2loc
         # Two-electron integrals, cheapest source first. Only a density-fitted mean field
         # carries with_df, and it builds its tensor on demand, so dmet_tei uses it there.
         self.with_df = getattr(mf, 'with_df', None)
+        # Three-index cluster integrals need a Gaussian fit; a plane-wave fit gives
+        # cluster integrals through dmet_tei only.
+        self.cderi_ok = self.with_df is not None and (
+            not self.periodic or _is_gdf(self.with_df))
         # Memory budget handed to the embedded solvers.
         self.max_memory = getattr(mf, 'max_memory', None)
         self.eri_in_mem = False
@@ -163,6 +185,15 @@ class LocalIntegrals:
             self.active_eri = self.active_eri.reshape(
                 self.norb, self.norb, self.norb, self.norb)
             self.eri_in_mem = True
+
+    def _get_veff(self, dm_ao):
+        # J - K/2 of an AO density; without the Ewald exchange term for a periodic mean field.
+        if self.periodic:
+            if not np.any(dm_ao):
+                return np.zeros_like(dm_ao)
+            with lib.temporary_env(self.mf, exxdiv=None):
+                return self.mf.get_veff(self.mol, dm_ao)
+        return self.mf.get_veff(self.mol, dm_ao)
 
     def molden(self, filename):
         with open(filename, 'w') as the_file:
@@ -185,7 +216,7 @@ class LocalIntegrals:
             return self.active_fock
         if not self.eri_in_mem:
             dm_ao = self.ao2loc @ dm_loc @ self.ao2loc.T
-            _v_ao = self.mf.get_veff(self.mol, dm_ao)
+            _v_ao = self._get_veff(dm_ao)
             jk_ao = _v_ao[0] if _v_ao.ndim == 3 else _v_ao
             jk_loc = self.ao2loc.T @ jk_ao @ self.ao2loc
         else:
@@ -209,7 +240,9 @@ class LocalIntegrals:
         return loc_2_dmet[:, :num_active].T @ self.loc_fock(core_dm_loc) @ loc_2_dmet[:, :num_active]
 
     def dmet_dip_mom(self, loc_2_dmet, num_active):
-        # Dipole integrals over the molecule, in the embedded basis.
+        # Dipole integrals over the molecule, in the embedded basis; None for a Cell.
+        if self.periodic:
+            return None
         transfo = self.ao2loc @ loc_2_dmet[:, :num_active]
         dip_mom_ao = self.mol.intor_symmetric('int1e_r', comp=3)
         dip_mom_emb = np.zeros((dip_mom_ao.shape[0], num_active, num_active))
@@ -220,6 +253,10 @@ class LocalIntegrals:
     def dmet_embedding_data(self, loc_2_dmet, num_active, core_1rdm_loc):
         # Molecule, embedded orbitals and frozen density, for Prism code that
         # works in the AO basis.
+        if self.periodic:
+            raise NotImplementedError(
+                "Spin-orbit coupling, NTOs and Dyson orbitals evaluate molecular integrals "
+                "and are not available for a periodic Cell.")
         ao2emb = self.ao2loc @ loc_2_dmet[:, :num_active]
         core_dm_ao = self.ao2loc @ core_1rdm_loc @ self.ao2loc.T
         return {'mol': self.mol, 'ao2emb': ao2emb, 'core_dm_ao': core_dm_ao}
@@ -275,3 +312,57 @@ class LocalIntegrals:
         return ao2mo.restore(8, ao2mo.incore.full(
             ao2mo.restore(8, self.active_eri, self.norb), loc_2_dmet[:, :num_active],
             compact=True), num_active)
+
+
+def _check_gamma_point(mf):
+    from pyscf.pbc.scf import khf
+    if isinstance(mf, khf.KSCF):
+        raise ValueError(
+            "LocalIntegrals takes a Gamma-point mean field; use KLocalIntegrals for a "
+            "k-point mean field.")
+    kpt = getattr(mf, 'kpt', np.zeros(3))
+    if np.linalg.norm(kpt) > 1e-12:
+        raise ValueError(
+            "LocalIntegrals takes a Gamma-point mean field; mf.kpt is %s." % kpt)
+
+
+def _ewald_exxdiv_madelung(mf):
+    # Madelung constant of the Ewald exchange correction carried by mf, or 0.
+    exxdiv = getattr(mf, 'exxdiv', None)
+    if not isinstance(exxdiv, str) or exxdiv.lower() != 'ewald':
+        if exxdiv is not None:
+            raise NotImplementedError(
+                "exxdiv='%s' is not supported; use exxdiv=None or 'ewald'." % exxdiv)
+        return 0.0
+    if hasattr(mf, 'xc'):
+        from pyscf.dft import libxc
+        if not libxc.is_hybrid_xc(mf.xc):
+            return 0.0
+        raise NotImplementedError(
+            "A hybrid functional with exxdiv='ewald' is not supported; set "
+            "mf.exxdiv = None and rerun the mean field.")
+    from pyscf.pbc import tools
+    return tools.madelung(mf.mol, np.zeros((1, 3)))
+
+
+def _exxdiv_fock_shift(mf, ovlp):
+    # S P S, with P the projector the Ewald term shifts by -m: doubly occupied orbitals
+    # in full, singly occupied ones by half (the ROHF effective Fock averages the spins).
+    mo_occ = np.asarray(mf.mo_occ)
+    if mo_occ.ndim == 2:  # UHF: spin-averaged, as the Fock matrix is
+        shift = 0
+        for c, occ in zip(mf.mo_coeff, mo_occ):
+            sc = ovlp @ c[:, occ > 0.5]
+            shift = shift + 0.5 * (sc @ sc.T)
+        return shift
+    sc_d = ovlp @ mf.mo_coeff[:, mo_occ > 1.5]
+    sc_s = ovlp @ mf.mo_coeff[:, (mo_occ > 0.5) & (mo_occ < 1.5)]
+    return sc_d @ sc_d.T + 0.5 * (sc_s @ sc_s.T)
+
+
+def _is_gdf(with_df):
+    from pyscf.pbc import df as pbcdf
+    if not isinstance(with_df, (pbcdf.GDF, pbcdf.RSGDF)):
+        return False
+    cell = with_df.cell
+    return cell.dimension != 2 or getattr(cell, 'low_dim_ft_type', None) == 'inf_vacuum'

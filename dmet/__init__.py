@@ -18,3 +18,4 @@
 
 from prism.dmet.dmet import DMET, make_fragments
 from prism.dmet.local_integrals import LocalIntegrals
+from prism.dmet.k_local_integrals import KLocalIntegrals, make_cell_fragments

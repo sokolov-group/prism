@@ -1,0 +1,12 @@
+/fs/scratch/PAS1583/bpickett/periodic_dmet_shim/prism/dmet/dmet.py:252: UserWarning: cas_select='energy' (the default) selects the active space by orbital energy; for production use cas_select='natorb'.
+  warnings.warn(
+RHF energy, exxdiv=None:  -3.3578032095
+RHF energy, exxdiv=ewald: -4.2824622323
+FCI energy, exxdiv=None:  -3.5299274721
+Gamma-point periodic DMET test
+..One-shot DMET-FCI, H2 fragments: -4.3885983841
+.....
+----------------------------------------------------------------------
+Ran 7 tests in 10.526s
+
+OK

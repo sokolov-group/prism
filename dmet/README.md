@@ -350,6 +350,62 @@ the full four-index array. A cluster of 600 orbitals holds them in 133 GiB.
 | `print_bath_spectrum` | `False` | print the bath orbitals on either side of the cut |
 | `verbose` | `None` | print level, taken from the molecule if not given |
 
+## Periodic systems
+
+A crystal is embedded in one of two ways.
+
+**A supercell at the Gamma point.** Pass a Gamma-point mean field on a `pyscf.pbc`
+`Cell` to `LocalIntegrals`. Everything else is as for a molecule: `make_fragments`
+takes atom indices of the cell, and any solver can be used.
+
+```python
+import numpy as np
+from pyscf.pbc import gto, scf
+from prism.dmet import DMET, LocalIntegrals, make_fragments
+
+cell = gto.M(atom=[['H', (0, 0, 1.8 * i)] for i in range(8)], a=np.diag([8, 8, 14.4]),
+             unit='B', basis='sto-6g')
+mf = scf.RHF(cell).density_fit()
+mf.kernel()
+
+ints = LocalIntegrals(mf)
+frags = make_fragments(cell, ints, [[0, 1], [2, 3], [4, 5], [6, 7]])
+energy = DMET(ints, frags, False, method='FCI').oneshot()
+```
+
+**A k-point mesh.** Pass a closed-shell `KRHF` mean field with Gaussian density fitting
+to `KLocalIntegrals`. Its local orbitals form a lattice of `nkpts` copies of the cell.
+The impurity is the reference cell, and the run is translation invariant, so only one
+cluster is solved. The energy is for the whole lattice; divide by `ints.nkpts` for the
+energy per cell.
+
+```python
+from prism.dmet import KLocalIntegrals, make_cell_fragments
+
+kmf = scf.KRHF(cell, cell.make_kpts([1, 1, 4])).density_fit()
+kmf.kernel()
+
+ints = KLocalIntegrals(kmf)
+dmet = DMET(ints, make_cell_fragments(ints), True, method='FCI')
+energy_per_cell = dmet.oneshot() / ints.nkpts
+```
+
+What to know:
+
+- `exxdiv=None` and `exxdiv='ewald'` mean fields give the same cluster Hamiltonian. The
+  Ewald exchange term is a constant, -m/2 per electron, and is included in the energy,
+  so it compares directly with `mf.e_tot`.
+- Gamma point: `localization_type` may be `'meta_lowdin'`, `'lowdin'` or `'iao'`.
+  Three-index cluster integrals need a Gaussian fit (`density_fit()`); with the default
+  plane-wave fit the cluster gets four-index integrals. A 2D cell needs
+  `cell.low_dim_ft_type = 'inf_vacuum'` for three-index integrals.
+- k-point: `localization_type` may be `'meta_lowdin'`, `'lowdin'` or `'iao'` (IAOs plus
+  projected AOs), or pass the k-point orbitals as `ao2lo`, an array of shape
+  `(nkpts, nao, nlo)`. Runs are one-shot, with the bath of the reference density; `selfconsistent()`, `bath_1rdm` and a separate
+  `auxbasis` for perturbation theory raise an error.
+- Oscillator strengths are reported as zero, because a periodic cell has no dipole
+  operator. `soc`, `compute_ntos` and `compute_dyson` raise an error.
+
 ## Properties and analysis
 
 Prism's properties and analysis all work with DMET. Spin-orbit coupling and the
@@ -464,7 +520,7 @@ The same numbers are available in code as `dmet.bath_spectrum[i]`, a dict with
 
 ## Examples
 
-The `examples/dmet` folder has four scripts. Each also runs the same calculation on
+The `examples/dmet` folder has five scripts. Each also runs the same calculation on
 the whole molecule, so the error from the embedding is visible.
 
 - `01-dmet-h4-fci.py`, the smallest example. One-shot DMET, self-consistent DMET and
@@ -475,6 +531,8 @@ the whole molecule, so the error from the embedding is visible.
   with the bath spectrum and the AO-basis density.
 - `04-dmet-cunh34-soc-gtensor.py`, a copper complex with spin-orbit coupling, a
   g-tensor and powder magnetization and susceptibility.
+- `05-dmet-pbc-hchain.py`, a periodic hydrogen chain at the Gamma point and on a
+  k-point mesh, checked against periodic RHF and FCI.
 
 ## Tests
 

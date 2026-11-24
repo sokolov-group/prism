@@ -84,7 +84,7 @@ class FragmentBuilder:
         dmet_fock = self._ints.dmet_fock(loc_2_dmet, norb_in_imp, core_1rdm_loc)
         method_key = 'flag_rhf' if flag_rhf else self._method
         dmet_tei = dmet_cderi = None
-        if self._ints.with_df is not None and method_key in self._CDERI_METHODS:
+        if self._ints.cderi_ok and method_key in self._CDERI_METHODS:
             dmet_cderi = self._ints.dmet_cderi(loc_2_dmet, norb_in_imp)
         else:
             dmet_tei = self._ints.dmet_tei(loc_2_dmet, norb_in_imp)
