@@ -236,7 +236,7 @@ class LocalIntegrals:
     def dmet_oei(self, loc_2_dmet, num_active):
         return loc_2_dmet[:, :num_active].T @ self.active_oei @ loc_2_dmet[:, :num_active]
 
-    def dmet_fock(self, loc_2_dmet, num_active, core_dm_loc):
+    def dmet_fock(self, loc_2_dmet, num_active, core_dm_loc, dm_loc=None):
         return loc_2_dmet[:, :num_active].T @ self.loc_fock(core_dm_loc) @ loc_2_dmet[:, :num_active]
 
     def dmet_dip_mom(self, loc_2_dmet, num_active):

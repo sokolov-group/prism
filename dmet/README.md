@@ -401,8 +401,12 @@ What to know:
   `cell.low_dim_ft_type = 'inf_vacuum'` for three-index integrals.
 - k-point: `localization_type` may be `'meta_lowdin'`, `'lowdin'` or `'iao'` (IAOs plus
   projected AOs), or pass the k-point orbitals as `ao2lo`, an array of shape
-  `(nkpts, nao, nlo)`. Runs are one-shot, with the bath of the reference density; `selfconsistent()`, `bath_1rdm` and a separate
-  `auxbasis` for perturbation theory raise an error.
+  `(nkpts, nao, nlo)`. `oneshot()` and `selfconsistent()` are supported; the correlation
+  potential is the same on every cell. `bath_1rdm` and a separate `auxbasis` for
+  perturbation theory raise an error.
+- On a 1D cell (`dimension=1`, `low_dim_ft_type='inf_vacuum'`) the one-body integrals
+  carry large constants that cancel only for a neutral cell, so the one-shot energy is
+  sensitive to the impurity electron count; use `oneshot(optimize_mu=True)`.
 - Oscillator strengths are reported as zero, because a periodic cell has no dipole
   operator. `soc`, `compute_ntos` and `compute_dyson` raise an error.
 

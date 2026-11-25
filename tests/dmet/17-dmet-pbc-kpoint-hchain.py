@@ -65,7 +65,7 @@ smf.conv_tol_grad = 1e-9
 smf.kernel()
 
 
-def gamma_dmet_with_k_orbitals(k_ints):
+def gamma_dmet_with_k_orbitals(k_ints, **kwargs):
     phase = k_ints.phase
     ao2lo = np.einsum('Rk,kui,Sk->RuSi', phase, k_ints.ao2lo, phase.conj())
     ao2lo = ao2lo.reshape(nkpts * cell.nao_nr(), k_ints.norb)
@@ -75,8 +75,13 @@ def gamma_dmet_with_k_orbitals(k_ints):
     ints = LocalIntegrals(smf, list(range(scell.nao_nr())), 'meta_lowdin',
                           ao_rotation=rotation)
     frags = make_fragments(scell, ints, [[2 * i, 2 * i + 1] for i in range(nkpts)])
-    dmet = DMET(ints, frags, False, method='FCI', sc_method='NONE')
+    dmet = DMET(ints, frags, False, method='FCI', **{'sc_method': 'NONE', **kwargs})
     return dmet.oneshot() / nkpts, dmet
+
+
+# Correlation potential on one cell, tiled over the lattice
+u_cell = np.array([[0.02, -0.01], [-0.01, -0.03]])
+u_lattice = np.kron(np.eye(nkpts), u_cell)
 
 
 class KnownValues(unittest.TestCase):
@@ -98,6 +103,37 @@ class KnownValues(unittest.TestCase):
         occ_g = np.sort(dmet_g.bath_spectrum[0]['occupation'][:2])
         self.assertAlmostEqual(abs(occ_k - occ_g).max(), 0, 7)
         self.assertAlmostEqual(e_k, e_g, 7)
+
+    def test_loc_fock_reference(self):
+        # The Fock matrix of the reference density is the mean-field Fock matrix.
+        ints = KLocalIntegrals(kmf_ewald)
+        self.assertAlmostEqual(abs(ints.loc_fock(ints.ref_dm_loc) - ints.active_fock).max(), 0, 7)
+
+    def test_correlation_potential_gamma_agreement(self):
+        # With a fixed correlation potential the k-point and Gamma-point runs agree.
+        _, dmet_k, k_ints = kdmet(kmf_ewald)
+        dmet_k.umat = u_lattice.copy()
+        e_k = dmet_k.oneshot() / nkpts
+        _, dmet_g = gamma_dmet_with_k_orbitals(k_ints)
+        dmet_g.umat = u_lattice.copy()
+        e_g = dmet_g.oneshot() / nkpts
+        print("DMET-FCI per cell with u, k-point:     %.10f" % e_k)
+        print("DMET-FCI per cell with u, Gamma point: %.10f" % e_g)
+        self.assertAlmostEqual(e_k, e_g, 7)
+
+    def test_selfconsistent_gamma_agreement(self):
+        # Self-consistent k-point and Gamma-point DMET agree on the same lattice.
+        k_ints = KLocalIntegrals(kmf_ewald)
+        dmet_k = DMET(k_ints, make_cell_fragments(k_ints), True, method='FCI',
+                      sc_method='BFGS', conv_tol=1e-7, print_u=False, print_rdm=False)
+        e_k = dmet_k.selfconsistent() / nkpts
+        _, dmet_g = gamma_dmet_with_k_orbitals(k_ints, sc_method='BFGS', conv_tol=1e-7,
+                                               print_u=False, print_rdm=False)
+        e_g = dmet_g.selfconsistent() / nkpts
+        print("Self-consistent DMET-FCI per cell, k-point:     %.10f" % e_k)
+        print("Self-consistent DMET-FCI per cell, Gamma point: %.10f" % e_g)
+        self.assertAlmostEqual(e_k, e_g, 6)
+        self.assertAlmostEqual(abs(dmet_k.umat[:2, :2] - dmet_g.umat[:2, :2]).max(), 0, 5)
 
     def test_casscf_cderi(self):
         # CASSCF over the whole cluster takes the three-index integrals and equals FCI.

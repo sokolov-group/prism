@@ -81,7 +81,7 @@ class FragmentBuilder:
                 f"Cluster size norb_in_imp={norb_in_imp} exceeds norb={self._ints.norb}.")
 
         dmet_oei = self._ints.dmet_oei(loc_2_dmet, norb_in_imp)
-        dmet_fock = self._ints.dmet_fock(loc_2_dmet, norb_in_imp, core_1rdm_loc)
+        dmet_fock = self._ints.dmet_fock(loc_2_dmet, norb_in_imp, core_1rdm_loc, one_rdm)
         method_key = 'flag_rhf' if flag_rhf else self._method
         dmet_tei = dmet_cderi = None
         if self._ints.cderi_ok and method_key in self._CDERI_METHODS:

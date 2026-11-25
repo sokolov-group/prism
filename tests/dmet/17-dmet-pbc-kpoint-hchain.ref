@@ -3,10 +3,14 @@ KRHF energy per cell, exxdiv=ewald: -1.0365170824
 k-point periodic DMET test
 /fs/scratch/PAS1583/bpickett/periodic_dmet_shim/prism/dmet/dmet.py:252: UserWarning: cas_select='energy' (the default) selects the active space by orbital energy; for production use cas_select='natorb'.
   warnings.warn(
-...
+..DMET-FCI per cell with u, k-point:     -1.0627324528
+DMET-FCI per cell with u, Gamma point: -1.0627324589
+...One-shot DMET-FCI per cell, k-point:     -1.0622327069
+One-shot DMET-FCI per cell, Gamma point: -1.0622327130
+.
 ----------------------------------------------------------------------
-Ran 3 tests in 2.809s
+Ran 6 tests in 8.354s
 
 OK
-One-shot DMET-FCI per cell, k-point:     -1.0622327069
-One-shot DMET-FCI per cell, Gamma point: -1.0622327130
+Self-consistent DMET-FCI per cell, k-point:     -1.0623189591
+Self-consistent DMET-FCI per cell, Gamma point: -1.0623189652

@@ -183,31 +183,52 @@ class KLocalIntegrals:
         return self.active_oei
 
     def loc_fock(self, dm_loc=None):
-        if dm_loc is not None:
-            raise NotImplementedError(
-                "KLocalIntegrals builds Fock matrices of the reference density only.")
-        return self.active_fock
+        # Lattice Fock matrix h + J - K/2 of a translation-invariant lattice density,
+        # with the Ewald exchange term removed.
+        if dm_loc is None:
+            return self.active_fock
+        nk, nlo = self.nkpts, self.nlo
+        blocks = lib.einsum('Rk,RiSj,Sl->kilj', self.phase.conj(),
+                            dm_loc.reshape(nk, nlo, nk, nlo), self.phase)
+        diag = np.arange(nk)
+        dm_lo = blocks[diag, :, diag, :]
+        off = blocks.copy()
+        off[diag, :, diag, :] = 0.0
+        if abs(off).max() > 1e-8:
+            raise ValueError(
+                "loc_fock needs a translation-invariant lattice density; the density "
+                "couples k-points by %.2e." % abs(off).max())
+        dm_ao = np.einsum('kui,kij,kvj->kuv', self.ao2lo, dm_lo, self.ao2lo.conj())
+        if not np.any(dm_ao):
+            return self.active_oei.copy()
+        with lib.temporary_env(self.mf, exxdiv=None):
+            veff = np.asarray(self.mf.get_veff(self.mol, dm_ao))
+        return self.active_oei + self._ao_to_lattice(veff)
 
     def dmet_oei(self, loc_2_dmet, num_active):
         c = loc_2_dmet[:, :num_active]
         return c.T @ self.active_oei @ c
 
-    def dmet_fock(self, loc_2_dmet, num_active, core_dm_loc):
-        # Projected mean-field Fock matrix minus J - K/2 of the embedded part of the
-        # reference density, which is the Fock matrix of the core density.
+    def dmet_fock(self, loc_2_dmet, num_active, core_dm_loc, dm_loc=None):
+        # Fock matrix of the lattice density dm_loc (default: the reference density)
+        # projected onto the cluster, minus J - K/2 of its cluster part, which is the
+        # Fock matrix of the core density.
         c = loc_2_dmet[:, :num_active]
-        emb_dm = self.ref_dm_loc - core_dm_loc
+        if dm_loc is None:
+            dm_loc, fock = self.ref_dm_loc, self.active_fock
+        else:
+            fock = self.loc_fock(dm_loc)
+        emb_dm = dm_loc - core_dm_loc
         gamma = c.T @ emb_dm @ c
         residual = abs(emb_dm - c @ gamma @ c.T).max()
         if residual > 1e-6:
             raise NotImplementedError(
-                "KLocalIntegrals needs the bath of the reference density (no correlation "
-                "potential, no bath_1rdm); the core density differs from it by %.2e."
-                % residual)
+                "KLocalIntegrals needs a core density equal to the environment part of an "
+                "idempotent lattice density (no bath_1rdm); they differ by %.2e." % residual)
         b = lib.unpack_tril(self._cluster_cderi(loc_2_dmet, num_active))
         vj = np.einsum('Pij,Pkl,kl->ij', b, b, gamma)
         vk = np.einsum('Pik,Pjl,kl->ij', b, b, gamma)
-        return c.T @ self.active_fock @ c - (vj - 0.5 * vk)
+        return c.T @ fock @ c - (vj - 0.5 * vk)
 
     def dmet_cderi(self, loc_2_dmet, num_active, with_df=None):
         if with_df is not None:
