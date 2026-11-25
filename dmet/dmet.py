@@ -955,6 +955,7 @@ class DMET:
 
         iteration = 0
         u_diff = 1.0
+        fit_ok, fit_msg = True, ''
         self.log.note("Reference RHF energy: %s" % self.ints.e_hf)
 
         while u_diff > self.conv_tol and iteration < self.max_cycle:
@@ -977,18 +978,24 @@ class DMET:
 
             # Optimize the u-matrix.
             cput_cf = (logger.process_clock(), logger.perf_counter())
+            fit_ok, fit_msg = True, ''
             if self.alt_cost_func and self.sc_method == 'BFGS':
                 result = optimize.minimize(self.alt_cost_function, self.square2flat(self.umat),
                                            jac=self.alt_cost_function_derivative, options={'disp': False})
                 self.umat = self.flat2square(result.x)
+                fit_ok, fit_msg = result.success, result.message
             elif self.sc_method == 'LSTSQ':
                 result = optimize.leastsq(self.rdm_differences, self.square2flat(self.umat),
                                           Dfun=self.rdm_differences_derivative, factor=0.1)
                 self.umat = self.flat2square(result[0])
+                fit_ok, fit_msg = result[1] in (1, 2, 3, 4), 'leastsq ier=%d' % result[1]
             elif self.sc_method == 'BFGS':
                 result = optimize.minimize(self.cost_function, self.square2flat(self.umat),
                                            jac=self.cost_function_derivative, options={'disp': False})
                 self.umat = self.flat2square(result.x)
+                fit_ok, fit_msg = result.success, result.message
+            if not fit_ok:
+                self.log.warn("U-matrix fit did not converge: %s" % fit_msg)
             self.umat = self.umat - np.eye(self.umat.shape[0]) * np.average(np.diag(self.umat))  # Remove arbitrary global shift
             if self.alt_cost_func:
                 self.log.info("   Cost function after convergence: %s"
@@ -1016,6 +1023,10 @@ class DMET:
         if u_diff > self.conv_tol:
             self.log.warn("Self-consistency not converged in %d cycles: u-matrix change "
                           "%s exceeds conv_tol %s." % (self.max_cycle, u_diff, self.conv_tol))
+        elif not fit_ok:
+            self.log.warn("Self-consistency stopped on a u-matrix fit that did not converge "
+                          "(%s); a u-matrix change below conv_tol then means the fit made "
+                          "no step, not that the result is converged." % fit_msg)
 
         return self.energy
 
