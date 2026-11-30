@@ -1,11 +1,7 @@
 import sys
 import os
 import numpy as np
-from prism.libsoc import general_somf
-from prism.libsoc import magnetic
-from prism.libsoc import before_soc
-from prism.libsoc import after_soc
-from prism.tools import trans_prop
+
 
 
 def collect_sf(adc_prism):
@@ -44,8 +40,8 @@ def collect_sf_ee(adc_prism):
     n_state += 1
     nmo_a = adc_prism.nmo_a
     nmo_b = adc_prism.nmo_b
-    mo_a = adc_prism.mo_a
-    mo_b = adc_prism.mo_b
+    mo_a = adc_prism.mo[0]
+    mo_b = adc_prism.mo[1]
     nocc_a = adc_prism.nocc_a
     nocc_b = adc_prism.nocc_b
     nvir_a = adc_prism.nvir_a
@@ -70,8 +66,7 @@ def collect_sf_ee(adc_prism):
     adc_prism.log.info("E_ref=%s",adc_prism.E_ref)
 
     #get S quantum number:
-    from pyscf.adc import uadc_ee
-    spin_square, evec_ne = uadc_ee.get_spin_square(adc_prism.adc)
+    spin_square, evec_ne = adc_prism.get_spin_square(adc_prism.adc)
     S_old_total = (-1 + ( 1 + 4*spin_square)**(1/2) ) /2 
     
     #Include reference state 
@@ -112,7 +107,6 @@ def collect_sf_ee(adc_prism):
     rdm_aabb[1] += rdm_bb_mo_a
 
     #Save NECESSARY parameter of state-interaction calculations
-    adc_prism.mo_b = mo_a #Update mo_b
     adc_prism.mo = mo_a
     adc_prism.rdm_aabb_ref = rdm_aabb
     adc_prism.S_ref = S_old_total
@@ -131,8 +125,8 @@ def collect_sf_general(adc_prism):
     n_state = len(adc_prism.E_ref)
     nmo_a = adc_prism.nmo_a
     nmo_b = adc_prism.nmo_b
-    mo_a = adc_prism.mo_a
-    mo_b = adc_prism.mo_b
+    mo_a = adc_prism.mo[0]
+    mo_b = adc_prism.mo[1]
     ovlp = adc_prism.ovlp
     U = adc_prism.U
     P = adc_prism.P
@@ -203,7 +197,6 @@ def collect_sf_general(adc_prism):
     adc_prism.log.info("%s", S_old_total)
     
     #Save NECESSARY parameter of state-interaction calculations
-    adc_prism.mo_b = mo_a #Update mo_b
     adc_prism.mo = mo_a
     adc_prism.rdm_aabb_ref = rdm_aabb
     adc_prism.S_ref = S_old_total

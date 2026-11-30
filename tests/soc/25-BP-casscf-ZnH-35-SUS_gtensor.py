@@ -38,14 +38,16 @@ mc.analyze()
 
 
 interface = prism.interface.PYSCF(mf, mc, backend = 'opt_einsum')
-casscf_sf = interface.import_casscf_sf()
-casscf_sf.gtensor = True
-casscf_sf.soc = "bp"
-casscf_sf.mag_av = True
-casscf_sf.sus_av = True
-casscf_sf.mag_vec = True
-casscf_sf.sus_tensor = True
-casscf_sf.step_h_s = 0.001 
+casscf_prism = interface.import_casscf()
+
+general_sf = casscf_prism.import_sf()
+general_sf.gtensor = True
+general_sf.soc = "bp"
+general_sf.mag_av = True
+general_sf.sus_av = True
+general_sf.mag_vec = True
+general_sf.sus_tensor = True
+general_sf.step_h_s = 0.001 
 
 Bs_list = []
 for i in range(15):
@@ -57,16 +59,16 @@ for i in range(5):
     T = i + 1
     T_list.append(T)
 
-casscf_sf.Bs_powder_M = Bs_list 
-casscf_sf.T_powder_M = [4]
-casscf_sf.T_powder_chi = T_list
-casscf_sf.Bs_powder_chi = [0.0001]
-casscf_sf.B_vec_M = [0,0,1]
-casscf_sf.Bs_vec_M = Bs_list 
-casscf_sf.T_vec_M = [1.8]
-casscf_sf.B_vec_chi = [1,0,0]
-casscf_sf.Bs_vec_chi = [1]
-casscf_sf.T_vec_chi = [1,2,3,4]
+general_sf.Bs_powder_M = Bs_list 
+general_sf.T_powder_M = [4]
+general_sf.T_powder_chi = T_list
+general_sf.Bs_powder_chi = [0.0001]
+general_sf.B_vec_M = [0,0,1]
+general_sf.Bs_vec_M = Bs_list 
+general_sf.T_vec_M = [1.8]
+general_sf.B_vec_chi = [1,0,0]
+general_sf.Bs_vec_chi = [1]
+general_sf.T_vec_chi = [1,2,3,4]
 
 
 class KnownValues(unittest.TestCase):
@@ -80,7 +82,7 @@ class KnownValues(unittest.TestCase):
         if (not socutils_dir.exists()) or (not any(socutils_dir.iterdir())):
             print("\nsocutilis is not available. Skip soc test")
             self.skipTest('socutilis is not available')
-        e_tot, osc =  casscf_sf.run_soc()
+        e_tot, osc =  general_sf.run_soc()
 
         #Prism
         self.assertAlmostEqual(e_tot[0], -1778.354366943675  , 5)
@@ -90,16 +92,16 @@ class KnownValues(unittest.TestCase):
         self.assertAlmostEqual(e_tot[4], -1778.255009980629  , 5)
         self.assertAlmostEqual(e_tot[5], -1778.255009980629  , 5)
 
-        g_factor_all = casscf_sf.properties_soc["g-factors"]
+        g_factor_all = general_sf.properties_soc["g-factors"]
         g_factor = g_factor_all[0]
         self.assertAlmostEqual(g_factor[0], 1.983961, 5)
         self.assertAlmostEqual(g_factor[1], 1.983961, 5)
         self.assertAlmostEqual(g_factor[2], 2.002193, 5)
 
-        M_av = casscf_sf.properties_soc["M_av"]
-        chi_av = casscf_sf.properties_soc["chi_av"]
-        M_xyz_all = casscf_sf.properties_soc["M_xyz_all"]
-        chi_T_eval_all = casscf_sf.properties_soc["chi_T_eval_all"]
+        M_av = general_sf.properties_soc["M_av"]
+        chi_av = general_sf.properties_soc["chi_av"]
+        M_xyz_all = general_sf.properties_soc["M_xyz_all"]
+        chi_T_eval_all = general_sf.properties_soc["chi_T_eval_all"]
 
         self.assertAlmostEqual(M_av[0,0],   -0.000000  , 5)
         self.assertAlmostEqual(M_av[0,1],    0.082948  , 5)

@@ -30,9 +30,10 @@ myadc.method_type = "ea"
 E,U,P,X = myadc.kernel(nroots=10)
 
 interface = prism.interface.PYSCF(mf)
-adc_prism = interface.import_adc(myadc)
-adc_prism.soc = "BP"
-adc_prism.gtensor = True
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.import_sf()
+general_sf.soc = "BP"
+general_sf.gtensor = True
 
 
 
@@ -56,7 +57,7 @@ class KnownValues(unittest.TestCase):
 
     def test_prism(self):
 
-        en_soc, osc_str_soc = adc_prism.run_soc()
+        en_soc, osc_str_soc = general_sf.run_soc()
 
         self.assertAlmostEqual(en_soc[0],  -0.282269864321, 5)
         self.assertAlmostEqual(en_soc[1],  -0.282269864321, 5)
@@ -69,7 +70,7 @@ class KnownValues(unittest.TestCase):
         self.assertAlmostEqual(en_soc[8],  -0.011769333715, 5)
         self.assertAlmostEqual(en_soc[9],  -0.011769333715, 5)
 
-        g_factor_all = adc_prism.properties_soc["g-factors"]
+        g_factor_all = general_sf.properties_soc["g-factors"]
         g_factor = g_factor_all[0]
         self.assertAlmostEqual(g_factor[0], 1.985757, 5)
         self.assertAlmostEqual(g_factor[1], 1.985757, 5)

@@ -37,6 +37,10 @@ myadc.ncvs = 5  # Activate cvs code in pyscf. ncvs is an integer defining the in
 myadc.kernel(nroots=6)
 
 interface = prism.interface.PYSCF(mf) 
-adc_prism = interface.import_adc(myadc) #Load interface and myadc into SF_OBJECT for SOC calculation
-adc_prism.soc = 'BP' # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)
-adc_prism.run_soc()
+#Load interface and myadc into load.sradc 
+adc_prism = interface.import_sradc(myadc) 
+
+#Load adc_prism and collect rdm1s, S into SF_OBJECT for SOC calculation
+general_sf = adc_prism.import_sf()
+general_sf.soc = 'BP' # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)
+general_sf.run_soc()

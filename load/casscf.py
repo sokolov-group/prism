@@ -1,12 +1,7 @@
 import sys
 import prism
 import numpy as np
-import prism.lib.logger as logger
-from prism.tools import trans_prop
-from prism.libsoc import general_somf
-from prism.libsoc import before_soc
-from prism.libsoc import after_soc
-from prism.libsoc import magnetic
+
 
 def collect_sf(method):
     '''
@@ -15,20 +10,15 @@ def collect_sf(method):
 
     method.log.info("Collecting necessary information for SOC")
     
-    #Parameter
-    method.interface.mol.max_memory = method.max_memory_soc
-    mc                  = method.mc            
+    #Parameter         
     nmo                 = method.nmo               
     ncas                = method.ncas              
     ncore               = method.ncore             
     ref_nelecas         = method.ref_nelecas       
     e_ref               = method.e_ref             
-    mo                  = method.mo                
-    ref_wfn             = method.ref_wfn           
+    mo                  = method.mo                           
     ref_wfn_spin_mult   = method.ref_wfn_spin_mult 
     wfn                 = method.ref_wfn
-    e_ref               = method.e_ref
-    name_sf             = method.name_sf
 
     # Calculate the total spin (S)
     S = [round((spin_mult-1)/2,2) for spin_mult in ref_wfn_spin_mult]

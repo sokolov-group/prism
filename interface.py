@@ -187,18 +187,14 @@ class PYSCF:
         mf = self.mf
         self.max_memory = mf.max_memory
 
-        self.mo_a = mf.mo_coeff[0].copy()
-        self.mo_b = mf.mo_coeff[1].copy()
+        self.mo = mf.mo_coeff.copy()
 
-        self.mo_a_energy = mf.mo_energy[0].copy()
-        self.mo_b_energy = mf.mo_energy[1].copy()
+        self.mo_energy = mf.mo_energy.copy()
 
         self.symmetry = mf.mol.symmetry
         self.e_ref = [mf.e_tot]
 
-        #Need to be defined????
-        self.mo = None
-        self.nmo = self.mo_a.shape[1]#???
+        self.nmo = self.mo[0].shape[1]
 
         self.ncore = mf.mol.nelectron // 2
         self.nextern = self.nmo - self.ncore
@@ -214,7 +210,7 @@ class PYSCF:
         self.ref_wfn_deg = [int(mf.mol.spin+1)]
         
 
-        self.mo_scf = self.mo_a # Take mo_a
+        self.mo_scf = self.mo[0] # Take mo_a
         self.ovlp = mf.get_ovlp(mf.mol)
 
         self.reference_df = getattr(mf, "with_df", None)
@@ -732,12 +728,12 @@ class PYSCF:
         return rdm1, rdm2, rdm3, rdm4
 
 
-    def import_adc(self, adc):
+    def import_sradc(self, adc):
         '''
         Import SRADC from pyscf
         '''
 
-        self.log.info("\nImporting ADC from PYSCF...")
+        self.log.info("\nImporting SR-ADC from PYSCF...")
 
         #If self has mc and adc, run_soc doesn't know should run soc-casscf or si-adc
         if self.mc:
@@ -772,24 +768,22 @@ class PYSCF:
                 self.make_rdm1_eigenvectors = uadc_ee.make_rdm1_eigenvectors
                 self.get_spin_square = uadc_ee.get_spin_square
 
-        import prism.general_sf
-        adc_prism = prism.general_sf.SF_OBJECT(self)
-        adc_prism.import_adc(adc)
+        import prism.load
+        adc_prism = prism.load.SRADC(self, adc)
         
         return adc_prism
 
-    def import_casscf_sf(self):
+    def import_casscf(self):
         '''
         Import casscf from pyscf
         '''
 
         self.log.info("\nImporting CASSCF in SF_OBJECT...")
 
-        import prism.general_sf
-        casscf_sf = prism.general_sf.SF_OBJECT(self)
-        casscf_sf.import_mc()
+        import prism.load
+        casscf_prism = prism.load.CASSCF(self)
         
-        return casscf_sf
+        return casscf_prism
 
 
 

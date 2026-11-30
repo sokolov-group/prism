@@ -32,9 +32,10 @@ myadc.tol_residual = 1e-6
 E,U,P,X = myadc.kernel(nroots=7)
 
 interface = prism.interface.PYSCF(mf)
-adc_prism = interface.import_adc(myadc)
-adc_prism.soc = "bp"
-adc_prism.ms_ref_select = 1
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.import_sf()
+general_sf.soc = "bp"
+general_sf.ms_ref_select = 1
 
 class KnownValues(unittest.TestCase):
 
@@ -53,7 +54,7 @@ class KnownValues(unittest.TestCase):
 
     def test_prism(self):
 
-        en_soc, properties = adc_prism.run_soc()
+        en_soc, properties = general_sf.run_soc()
 
         self.assertAlmostEqual(en_soc[0],   -0.526415703991 , 5)
         self.assertAlmostEqual(en_soc[1],   -0.524626116371 , 5)

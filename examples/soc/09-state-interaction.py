@@ -36,20 +36,21 @@ myadc.method_type = "ea" #Can be ea, ip, ee
 myadc.kernel(nroots=6)
 
 interface = prism.interface.PYSCF(mf)
-adc_prism = interface.import_adc(myadc)
-adc_prism.analyze_evec_soc = True #For soc eigenvector analysis
-adc_prism.soc = 'BP'   # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)
-adc_prism.save_sf = True #Save inofrmation for SOC calculation
-adc_prism.gtensor =    True #Turn on g-tensor calculation
-adc_prism.mag_av =     True #Turn on powder magnetization calculation
-adc_prism.sus_av =     True #Turn on powder susceptibility calculation
-adc_prism.mag_vec =    True #Turn on magnetization calculation under spectific direction of magnetic field
-adc_prism.sus_tensor = True #Turn on susceptibility calculation under spectific direction of magnetic field
-adc_prism.run_soc()
+adc_prism = interface.import_sradc(myadc)
+adc_prism_sf = adc_prism.import_sf()
+adc_prism_sf.analyze_evec_soc = True #For soc eigenvector analysis
+adc_prism_sf.soc = 'BP'   # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)
+adc_prism_sf.save_sf = True #Save inofrmation for SOC calculation
+adc_prism_sf.gtensor =    True #Turn on g-tensor calculation
+adc_prism_sf.mag_av =     True #Turn on powder magnetization calculation
+adc_prism_sf.sus_av =     True #Turn on powder susceptibility calculation
+adc_prism_sf.mag_vec =    True #Turn on magnetization calculation under spectific direction of magnetic field
+adc_prism_sf.sus_tensor = True #Turn on susceptibility calculation under spectific direction of magnetic field
+adc_prism_sf.run_soc()
 
 
 E_ref, rdm_aabb_ref, S_ref, ms_ref, mo = prism.libsoc.before_soc.read_checkpoint("09-state-interaction.h5")
-interface_sf = prism.general_sf.SF_OBJECT(interface, E_ref, rdm_aabb_ref, S_ref, mo) #if ms_ref is not provided, Prism will compute ms_ref based on rdm_aabb_ref
+interface_sf = prism.general_sf.SF_OBJECT(interface, E_ref=E_ref, rdm_aabb_ref=rdm_aabb_ref, S_ref=S_ref, mo=mo) #if ms_ref is not provided, Prism will compute ms_ref based on rdm_aabb_ref
 interface_sf.analyze_evec_soc = True #For soc eigenvector analysis
 interface_sf.spin = 1 #Becasue EA-ADC add one electron
 interface_sf.soc = 'BP'   # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)

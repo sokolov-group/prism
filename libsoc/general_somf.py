@@ -48,7 +48,7 @@ def state_interaction_soc(interface, en, rdm_aabb, S, ms, mo, soc):
     S (list): spin quantum number of each state without spin-orbit coupling
     ms (float, should be multiply of 0.5): spin projection quantum number of reference state without spin-orbit coupling
     mo (np.array, n*n): molecular orbitals in atomic orbitals basis
-    soc (str): soc types: "dkh1"("x2c-1","x2c1") and "breit-pauli"("bp")
+    soc (str): soc types: "dkh1"("x2c-1","x2c1", "xdkh1") and "breit-pauli"("bp")
     
     OUTPUT:
     en_soc(np.array,n_micro_states): SOC energy
@@ -69,11 +69,11 @@ def state_interaction_soc(interface, en, rdm_aabb, S, ms, mo, soc):
     if (soc=="breit-pauli" or soc=="bp"):
         soc_name = "BP"
     
-    elif(soc=="x2c-1" or soc=="x2c1" or soc=="dkh1"):
+    elif(soc=="x2c-1" or soc=="x2c1" or soc=="dkh1" or soc=="xdkh1"):
         interface.log.info("\nNote that SOC Hamiltionian is sf-X2C-1e+so-DKH1 instead of usual DKH. \n")  
         soc_name = "sf-X2C-1e+so-DKH1"
     
-    elif(soc=="x2c-2" or soc=="x2c2" or soc=="dkh2"):
+    elif(soc=="x2c-2" or soc=="x2c2" or soc=="dkh2" or soc=="xdkh2"):
         raise Exception("The sf-X2C-1e+so-DKH2 implementation in Prism is still incomplete.")
     
     else:

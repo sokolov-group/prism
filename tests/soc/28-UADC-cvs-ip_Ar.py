@@ -32,8 +32,9 @@ myadc.ncvs = 5
 E,U,P,X = myadc.kernel(nroots=12)
 
 interface = prism.interface.PYSCF(mf)
-adc_prism = interface.import_adc(myadc)
-adc_prism.soc = "BP"
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.import_sf()
+general_sf.soc = "BP"
 
 
 class KnownValues(unittest.TestCase):
@@ -57,7 +58,7 @@ class KnownValues(unittest.TestCase):
 
     def test_prism(self):
 
-        en_soc, properties = adc_prism.run_soc()
+        en_soc, properties = general_sf.run_soc()
 
         self.assertAlmostEqual(en_soc[0],     9.116761530460   , 5)
         self.assertAlmostEqual(en_soc[1],     9.116761530460   , 5)
