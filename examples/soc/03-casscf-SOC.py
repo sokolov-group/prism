@@ -47,6 +47,5 @@ casscf_prism = interface.import_casscf()
 
 #Load casscf_prism and collect rdm1s, S into SF_OBJECT for SOC calculation
 general_sf = casscf_prism.import_sf()
-general_sf.save_sf = True
 general_sf.analyze_evec_soc = True #For soc eigenvector analysis
 general_sf.run_soc("x2c-1") # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)

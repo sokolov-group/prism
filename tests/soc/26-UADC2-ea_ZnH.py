@@ -27,6 +27,8 @@ mf.kernel()
 
 myadc = adc.ADC(mf)
 myadc.method_type = "ea"
+myadc.method = "adc(2)"
+myadc.approx_trans_moments = False
 E,U,P,X = myadc.kernel(nroots=10)
 
 interface = prism.interface.PYSCF(mf)

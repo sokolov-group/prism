@@ -29,7 +29,9 @@ mf.analyze()
 
 myadc = adc.ADC(mf)
 myadc.method_type = "ee"
+myadc.method = "adc(3)"
 myadc.compute_spin_square = True
+myadc.approx_trans_moments = False
 E,U,P,X = myadc.kernel(nroots=2)
 
 
@@ -40,28 +42,29 @@ general_sf = adc_prism.import_sf()
 general_sf.soc = "bp"
 general_sf.gtensor = True
 
+
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],  0.1044581335, 5)
-        self.assertAlmostEqual(E[1],  0.1044581335, 5)
+        self.assertAlmostEqual(E[0], 0.1028090519, 5)
+        self.assertAlmostEqual(E[1], 0.1028090519, 5)
 
     def test_prism(self):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0], -1792.197376841653, 5)
-        self.assertAlmostEqual(en_soc[1], -1792.197376841653, 5)
-        self.assertAlmostEqual(en_soc[2], -1792.093584007700, 5)
-        self.assertAlmostEqual(en_soc[3], -1792.093584007698, 5)
-        self.assertAlmostEqual(en_soc[4], -1792.092234646684, 5)
-        self.assertAlmostEqual(en_soc[5], -1792.092234646683, 5)
+        self.assertAlmostEqual(en_soc[0], -1792.070177961647, 5)
+        self.assertAlmostEqual(en_soc[1], -1792.070177961645, 5)
+        self.assertAlmostEqual(en_soc[2], -1791.968129685911, 5)
+        self.assertAlmostEqual(en_soc[3], -1791.968129685911, 5)
+        self.assertAlmostEqual(en_soc[4], -1791.966585790018, 5)
+        self.assertAlmostEqual(en_soc[5], -1791.966585790017, 5)
 
         g_factor_all = general_sf.properties_soc["g-factors"]
         g_factor = g_factor_all[0]
-        self.assertAlmostEqual(g_factor[0], 1.983434, 5)
-        self.assertAlmostEqual(g_factor[1], 1.983434, 5)
-        self.assertAlmostEqual(g_factor[2], 2.002198, 5)
+        self.assertAlmostEqual(g_factor[0], 1.981441, 5)
+        self.assertAlmostEqual(g_factor[1], 1.981441, 5)
+        self.assertAlmostEqual(g_factor[2], 2.002173, 5)
 
 
         

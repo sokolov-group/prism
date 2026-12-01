@@ -8,7 +8,7 @@ def collect_sf(method):
     Calculate SOC-CASSCF
     '''
 
-    method.log.info("Collecting necessary information for SOC")
+    method.log.info("Collecting RDM1s and Spin quantum number...")
     
     #Parameter         
     nmo                 = method.nmo               

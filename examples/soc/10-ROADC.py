@@ -13,11 +13,7 @@ from prism.libsoc import general_somf
 from pyscf import adc
 from pyscf import scf
 import prism.interface
-'''
-WARNING: Because for now there is no spinsquare function to get S quantum number for IP EA ADC
-I just assume all states are triplet states and make some unreasonable result.
-EE-ROADC should be fine
-'''
+
 np.set_printoptions(suppress=True)
 
 mol = pyscf.gto.Mole()

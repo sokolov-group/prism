@@ -30,6 +30,8 @@ myadc = adc.ADC(mf)
 myadc.method_type = "ip"
 myadc.conv_tol = 1e-12
 myadc.tol_residual = 1e-6
+myadc.method = "adc(2)"
+myadc.approx_trans_moments = False
 E,U,P,X = myadc.kernel(nroots=10)
 
 

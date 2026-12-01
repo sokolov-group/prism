@@ -33,6 +33,7 @@ mf.analyze()
 myadc = adc.ADC(mf)
 myadc.method_type = "ee"
 myadc.compute_spin_square = True
+myadc.approx_trans_moments = False
 E,U,P,X = myadc.kernel(nroots=10)
 
 

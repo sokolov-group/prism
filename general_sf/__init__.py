@@ -15,7 +15,7 @@ class SF_OBJECT:
         self.interface = interface
         self.log = interface.log
         log = self.log
-        log.info("Initializing SF_OBJECT...")
+        log.info("\n\nInitializing SF_OBJECT...")
         self.stdout = interface.stdout
         self.verbose = interface.verbose
         self.max_memory = interface.max_memory
@@ -86,7 +86,7 @@ class SF_OBJECT:
 
         else:    #Ms is not 0 condition
             if self.ms_ref is None:
-                self.log.info("\n\nms_ref is None. Obtaining ms_ref from rdm_aabb_ref...\n")
+                self.log.info("\nms_ref is None. Obtaining ms_ref from rdm_aabb_ref...")
                 before_soc.rotate_rdm1s_to_ms(self)
                 sys.stdout.flush()
                 E_ref, rdm_aabb_ref, S_ref,  ms_ref = before_soc.get_sf_ref(self, self.spin)

@@ -1,0 +1,447 @@
+#INFO: **** input file is /home/chiang.272/prism/tests/soc/32-ROADC3-ee_ZnH.py ****
+import numpy as np
+import unittest
+import pyscf.gto
+import prism.interface
+from pyscf import adc
+from pyscf import scf
+import prism.interface
+
+
+np.set_printoptions(suppress=True)
+
+mol = pyscf.gto.Mole()
+mol.atom = [ 
+            ['Zn', (0.0, 0.0, 0.0)],
+            ['H', (0.0,  0,  1.595 )]
+]
+mol.basis = 'def2-tzvp' #'6-31g'
+mol.symmetry = False
+mol.spin = 1
+mol.charge = 0
+mol.verbose = 4
+mol.build()
+
+
+mf = scf.RHF(mol).x2c()
+mf.conv_tol = 1e-12
+mf.kernel()
+mf.analyze()
+
+myadc = adc.ADC(mf)
+myadc.method_type = "ee"
+myadc.method = "adc(3)"
+myadc.compute_spin_square = True
+myadc.approx_trans_moments = False
+E,U,P,X = myadc.kernel(nroots=2)
+
+
+
+interface = prism.interface.PYSCF(mf)
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.import_sf()
+general_sf.soc = "bp"
+general_sf.gtensor = True
+en_soc, properties = general_sf.run_soc()
+
+exit()
+
+class KnownValues(unittest.TestCase):
+
+    def test_pyscf(self):
+        self.assertAlmostEqual(E[0],  0.1044581335, 5)
+        self.assertAlmostEqual(E[1],  0.1044581335, 5)
+
+    def test_prism(self):
+
+        en_soc, properties = general_sf.run_soc()
+
+        self.assertAlmostEqual(en_soc[0], -1792.197376841653, 5)
+        self.assertAlmostEqual(en_soc[1], -1792.197376841653, 5)
+        self.assertAlmostEqual(en_soc[2], -1792.093584007700, 5)
+        self.assertAlmostEqual(en_soc[3], -1792.093584007698, 5)
+        self.assertAlmostEqual(en_soc[4], -1792.092234646684, 5)
+        self.assertAlmostEqual(en_soc[5], -1792.092234646683, 5)
+
+        g_factor_all = general_sf.properties_soc["g-factors"]
+        g_factor = g_factor_all[0]
+        self.assertAlmostEqual(g_factor[0], 1.983434, 5)
+        self.assertAlmostEqual(g_factor[1], 1.983434, 5)
+        self.assertAlmostEqual(g_factor[2], 2.002198, 5)
+
+
+        
+
+
+if __name__ == "__main__":
+    print("ROADC-ee test")
+    unittest.main()#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='asccbc-nc206140.asc.ohio-state.edu', release='4.18.0-553.184.1.el8_10.x86_64', version='#1 SMP Wed Nov 4 00:21:12 EST 2026', machine='x86_64')  Threads 24
+Python 3.9.25 (main, Nov  3 2025, 22:33:05) 
+[GCC 11.2.0]
+numpy 2.0.1  scipy 1.13.1  h5py 3.14.0
+Date: Mon Nov 30 18:23:02 2026
+PySCF version 2.15.0
+PySCF path  /home/chiang.272/pyscf
+GIT ORIG_HEAD 307b0c86bafa740dd23e4630170beb429a759ce7
+GIT HEAD (branch master) 53773b862efbe3b9066a10beb27778345a902bd1
+PySCF extension path  /home/chiang.272/pyscf
+
+[ENV] PYSCF_EXT_PATH /home/chiang.272:/home/chiang.272/pyscf
+[CONFIG] conf_file None
+[INPUT] verbose = 4
+[INPUT] num. atoms = 2
+[INPUT] num. electrons = 31
+[INPUT] charge = 0
+[INPUT] spin (= nelec alpha-beta = 2S) = 1
+[INPUT] symmetry False subgroup None
+[INPUT] Mole.unit = angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 Zn     0.000000000000   0.000000000000   0.000000000000 AA    0.000000000000   0.000000000000   0.000000000000 Bohr   0.0
+[INPUT]  2 H      0.000000000000   0.000000000000   1.595000000000 AA    0.000000000000   0.000000000000   3.014113168681 Bohr   0.0
+
+nuclear repulsion = 9.95317638094044
+number of shells = 20
+number of NR pGTOs = 103
+number of NR cGTOs = 54
+basis = def2-tzvp
+ecp = {}
+CPU time:         1.73
+
+
+******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eROHF'> ********
+method = sfX2C1eROHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-12
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /scratch/local/tmp3q5ja4a6
+max_memory 4000 MB (current use 100 MB)
+num. doubly occ = 15  num. singly occ = 1
+
+
+******** <class 'pyscf.x2c.sfx2c1e.SpinFreeX2CHelper'> ********
+approx = 1e
+xuncontract = 1
+Set gradient conv threshold to 1e-06
+init E= -1791.07928698571
+  HOMO = -0.0908671723851802  LUMO = 0.0583944929557526  gap/eV = 4.06162
+cycle= 1 E= -1791.50141494495  delta_E= -0.422  |g|= 0.0859  |ddm|= 0.812
+  HOMO = -0.130802740128535  LUMO = 0.0497314693878755  gap/eV = 4.91259
+cycle= 2 E= -1791.51192957735  delta_E= -0.0105  |g|= 0.0615  |ddm|= 0.26
+  HOMO = -0.121789235710552  LUMO = 0.0530954954795406  gap/eV = 4.75886
+cycle= 3 E= -1791.51513040685  delta_E= -0.0032  |g|= 0.0384  |ddm|= 0.0927
+  HOMO = -0.114924124864498  LUMO = 0.055383572725778  gap/eV = 4.63431
+cycle= 4 E= -1791.51785843161  delta_E= -0.00273  |g|= 0.014  |ddm|= 0.116
+  HOMO = -0.115336511638632  LUMO = 0.0547728053578538  gap/eV = 4.62891
+cycle= 5 E= -1791.51853299619  delta_E= -0.000675  |g|= 0.00331  |ddm|= 0.068
+  HOMO = -0.115650656596967  LUMO = 0.0547844176438803  gap/eV = 4.63777
+cycle= 6 E= -1791.51853640883  delta_E= -3.41e-06  |g|= 0.000715  |ddm|= 0.00693
+  HOMO = -0.115431793911614  LUMO = 0.0548236156492239  gap/eV = 4.63289
+cycle= 7 E= -1791.51853716052  delta_E= -7.52e-07  |g|= 0.000141  |ddm|= 0.00235
+  HOMO = -0.115407601140041  LUMO = 0.0548366241925854  gap/eV = 4.63258
+cycle= 8 E= -1791.51853716903  delta_E= -8.51e-09  |g|= 6.16e-05  |ddm|= 0.000686
+  HOMO = -0.115415693769148  LUMO = 0.0548356192401765  gap/eV = 4.63277
+cycle= 9 E= -1791.518537176  delta_E= -6.97e-09  |g|= 7.09e-06  |ddm|= 0.000278
+  HOMO = -0.11541504920253  LUMO = 0.0548356035186001  gap/eV = 4.63276
+cycle= 10 E= -1791.51853717606  delta_E= -5.8e-11  |g|= 2.05e-06  |ddm|= 2.65e-05
+  HOMO = -0.115415009681747  LUMO = 0.0548355864497898  gap/eV = 4.63275
+cycle= 11 E= -1791.51853717606  delta_E= -3.64e-12  |g|= 3.93e-07  |ddm|= 4.7e-06
+  HOMO = -0.115415028101637  LUMO = 0.0548355781039838  gap/eV = 4.63275
+cycle= 12 E= -1791.51853717606  delta_E= 1.36e-12  |g|= 5.92e-08  |ddm|= 1.4e-06
+  HOMO = -0.115415037031119  LUMO = 0.054835578022499  gap/eV = 4.63276
+cycle= 13 E= -1791.51853717606  delta_E= 2.27e-12  |g|= 9.37e-09  |ddm|= 1.12e-07
+  HOMO = -0.115415037631227  LUMO = 0.0548355779967458  gap/eV = 4.63276
+cycle= 14 E= -1791.51853717606  delta_E= -1.82e-12  |g|= 4.28e-09  |ddm|= 9.63e-09
+  HOMO = -0.115415037729053  LUMO = 0.0548355779596824  gap/eV = 4.63276
+cycle= 15 E= -1791.51853717606  delta_E= -1.82e-12  |g|= 4.6e-09  |ddm|= 9.05e-09
+  HOMO = -0.11541503803296  LUMO = 0.0548355779214633  gap/eV = 4.63276
+cycle= 16 E= -1791.51853717606  delta_E= 2.73e-12  |g|= 5.24e-09  |ddm|= 2.91e-09
+  HOMO = -0.115415037952397  LUMO = 0.0548355779489245  gap/eV = 4.63276
+cycle= 17 E= -1791.51853717606  delta_E= -4.55e-13  |g|= 3.09e-09  |ddm|= 1.37e-09
+  HOMO = -0.115415037680746  LUMO = 0.054835578054364  gap/eV = 4.63276
+Extra cycle  E= -1791.51853717606  delta_E= -1.36e-12  |g|= 3.15e-09  |ddm|= 4.13e-09
+converged SCF energy = -1791.51853717606
+**** SCF Summaries ****
+Total Energy =                       -1791.518537176062637
+Nuclear Repulsion Energy =               9.953176380940441
+One-electron Energy =                -2518.395762808040672
+Two-electron Energy =                  716.924049251037445
+Two-electron Coulomb Energy =          787.072980807499789
+DFT Exchange-Correlation Energy =      -70.148931556462344
+HOMO-LUMO gap [eV] =                     4.632755224910768
+**** MO energy ****
+                Roothaan           | alpha              | beta
+MO #1   energy= -356.959694212043  | -356.960567281887  | -356.9588211422    occ= 2
+MO #2   energy= -45.2909889085912  | -45.2922292118152  | -45.289748605367   occ= 2
+MO #3   energy= -39.3076377774947  | -39.3081244321617  | -39.3071511228277  occ= 2
+MO #4   energy= -39.3076377774741  | -39.3081244321412  | -39.3071511228072  occ= 2
+MO #5   energy= -39.305111566843   | -39.3067815931961  | -39.3034415404897  occ= 2
+MO #6   energy= -5.80472979721662  | -5.80843893595479  | -5.80102065847842  occ= 2
+MO #7   energy= -3.91775800457697  | -3.91975980830014  | -3.91575620085382  occ= 2
+MO #8   energy= -3.91775800455722  | -3.91975980828051  | -3.91575620083393  occ= 2
+MO #9   energy= -3.91480078564177  | -3.9184283759521   | -3.91117319533167  occ= 2
+MO #10  energy= -0.797710419874276 | -0.799788607642583 | -0.795632232105966 occ= 2
+MO #11  energy= -0.797710419860051 | -0.799788607628389 | -0.795632232091707 occ= 2
+MO #12  energy= -0.792930149744731 | -0.798457340049954 | -0.787402959445889 occ= 2
+MO #13  energy= -0.791711811026252 | -0.794831422533021 | -0.788592199519492 occ= 2
+MO #14  energy= -0.791711811016821 | -0.794831422523578 | -0.788592199510076 occ= 2
+MO #15  energy= -0.435086195877782 | -0.453922608603627 | -0.416249783224601 occ= 2
+MO #16  energy= -0.115415037680746 | -0.281708972479522 | 0.0508788970244707 occ= 1
+MO #17  energy= 0.054835578054364  | 0.042639869051477  | 0.0670312870572469 occ= 0
+MO #18  energy= 0.0548355780633486 | 0.0426398690609174 | 0.0670312870657736 occ= 0
+MO #19  energy= 0.142058640626866  | 0.136380194362741  | 0.147737086885728  occ= 0
+MO #20  energy= 0.229458969728797  | 0.213955989861215  | 0.244961949604505  occ= 0
+MO #21  energy= 0.312341835357891  | 0.290059455582535  | 0.334624215293041  occ= 0
+MO #22  energy= 0.318428323253189  | 0.307933904065567  | 0.328922742440818  occ= 0
+MO #23  energy= 0.31842832326068   | 0.307933904068743  | 0.328922742452609  occ= 0
+MO #24  energy= 0.344877507540011  | 0.32935577143993   | 0.360399243640083  occ= 0
+MO #25  energy= 0.344877507551395  | 0.329355771452266  | 0.360399243650513  occ= 0
+MO #26  energy= 0.349311884834239  | 0.342885522594807  | 0.355738247073664  occ= 0
+MO #27  energy= 0.349311884835789  | 0.342885522596365  | 0.355738247075199  occ= 0
+MO #28  energy= 0.466379928848712  | 0.456166441716702  | 0.476593415982488  occ= 0
+MO #29  energy= 0.64075098333054   | 0.630321670780299  | 0.651180295887401  occ= 0
+MO #30  energy= 1.40564777778047   | 1.3960013761199    | 1.41529417944104   occ= 0
+MO #31  energy= 1.40564777778128   | 1.39600137612058   | 1.41529417944199   occ= 0
+MO #32  energy= 1.42010559423654   | 1.4139711501956    | 1.42624003827747   occ= 0
+MO #33  energy= 1.42010559424805   | 1.41397115020712   | 1.42624003828895   occ= 0
+MO #34  energy= 1.51773456360814   | 1.5063792957371    | 1.52908983147898   occ= 0
+MO #35  energy= 1.87109636816661   | 1.86289435066897   | 1.87929838566426   occ= 0
+MO #36  energy= 1.87109636818234   | 1.86289435068474   | 1.87929838567994   occ= 0
+MO #37  energy= 2.21404758102031   | 2.20440738294357   | 2.22368777909841   occ= 0
+MO #38  energy= 2.66572489824195   | 2.65742025198896   | 2.67402954449554   occ= 0
+MO #39  energy= 2.69727568795411   | 2.69266546650847   | 2.70188590939975   occ= 0
+MO #40  energy= 2.69727568796308   | 2.69266546651748   | 2.70188590940866   occ= 0
+MO #41  energy= 3.07025433006187   | 3.06351787927997   | 3.07699078084392   occ= 0
+MO #42  energy= 3.73425129991311   | 3.72738928213218   | 3.74111331769401   occ= 0
+MO #43  energy= 5.36073237695276   | 5.35908009344069   | 5.36238466046486   occ= 0
+MO #44  energy= 5.36073237696909   | 5.35908009345697   | 5.36238466048115   occ= 0
+MO #45  energy= 5.37830998498912   | 5.37586217041395   | 5.38075779956429   occ= 0
+MO #46  energy= 5.37830998499387   | 5.3758621704187    | 5.38075779956905   occ= 0
+MO #47  energy= 5.48882209263304   | 5.48552628886522   | 5.4921178964009    occ= 0
+MO #48  energy= 7.05600052852762   | 7.05558027194619   | 7.05642078510906   occ= 0
+MO #49  energy= 7.05600052852887   | 7.05558027194743   | 7.0564207851103    occ= 0
+MO #50  energy= 7.06152054952018   | 7.06099756144997   | 7.06204353759038   occ= 0
+MO #51  energy= 7.06152054952995   | 7.06099756145975   | 7.06204353760016   occ= 0
+MO #52  energy= 7.06668127291285   | 7.06580850118395   | 7.06755404464174   occ= 0
+MO #53  energy= 7.06668127293352   | 7.06580850120462   | 7.06755404466243   occ= 0
+MO #54  energy= 7.1178746471888    | 7.11682256173399   | 7.1189267326436    occ= 0
+ ** Mulliken pop on meta-lowdin orthogonal AOs  **
+ ** Mulliken pop  **
+pop of  0 Zn 1s           2.00000
+pop of  0 Zn 2s           1.99999
+pop of  0 Zn 3s           1.99996
+pop of  0 Zn 4s           1.24155
+pop of  0 Zn 5s           0.01081
+pop of  0 Zn 6s           0.00034
+pop of  0 Zn 2px          2.00000
+pop of  0 Zn 2py          2.00000
+pop of  0 Zn 2pz          2.00000
+pop of  0 Zn 3px          1.99999
+pop of  0 Zn 3py          1.99999
+pop of  0 Zn 3pz          1.99997
+pop of  0 Zn 4px          0.00000
+pop of  0 Zn 4py          0.00000
+pop of  0 Zn 4pz          0.17152
+pop of  0 Zn 5px          0.00000
+pop of  0 Zn 5py          0.00000
+pop of  0 Zn 5pz          0.00469
+pop of  0 Zn 6px          0.00000
+pop of  0 Zn 6py          0.00000
+pop of  0 Zn 6pz          0.00024
+pop of  0 Zn 3dxy         1.99997
+pop of  0 Zn 3dyz         1.99994
+pop of  0 Zn 3dz^2        1.98894
+pop of  0 Zn 3dxz         1.99994
+pop of  0 Zn 3dx2-y2      1.99997
+pop of  0 Zn 4dxy         0.00000
+pop of  0 Zn 4dyz         0.00000
+pop of  0 Zn 4dz^2        0.00516
+pop of  0 Zn 4dxz         0.00000
+pop of  0 Zn 4dx2-y2      0.00000
+pop of  0 Zn 5dxy         0.00001
+pop of  0 Zn 5dyz         0.00004
+pop of  0 Zn 5dz^2        0.01029
+pop of  0 Zn 5dxz         0.00004
+pop of  0 Zn 5dx2-y2      0.00001
+pop of  0 Zn 6dxy         0.00002
+pop of  0 Zn 6dyz         0.00000
+pop of  0 Zn 6dz^2        0.00451
+pop of  0 Zn 6dxz         0.00000
+pop of  0 Zn 6dx2-y2      0.00002
+pop of  0 Zn 4f-3         0.00000
+pop of  0 Zn 4f-2         0.00000
+pop of  0 Zn 4f-1         0.00000
+pop of  0 Zn 4f+0         0.00000
+pop of  0 Zn 4f+1         0.00000
+pop of  0 Zn 4f+2         0.00000
+pop of  0 Zn 4f+3         0.00000
+pop of  1 H 1s            1.50002
+pop of  1 H 2s            0.03748
+pop of  1 H 3s            0.01452
+pop of  1 H 2px           0.00002
+pop of  1 H 2py           0.00002
+pop of  1 H 2pz           0.01000
+ ** Mulliken atomic charges  **
+charge of    0Zn =      0.56205
+charge of    1H =     -0.56205
+Dipole moment(X, Y, Z, Debye): -0.00000,  0.00000, -0.75313
+
+ROHF reference detected in ADC
+
+Semicanonicalizing the orbitals...
+
+******** <class 'pyscf.adc.uadc.UADC'> ********
+max_memory 4000 MB (current use 202 MB)
+******** ADC Orbital Information ********
+Number of Frozen Occupied Alpha Orbitals: 0
+Number of Frozen Occupied Beta Orbitals: 0
+Number of Frozen Virtual Alpha Orbitals: 0
+Number of Frozen Virtual Beta Orbitals: 0
+Number of Active Occupied Alpha Orbitals: 16
+Number of Active Occupied Beta Orbitals: 15
+Number of Active Virtual Alpha Orbitals: 38
+Number of Active Virtual Beta Orbitals: 39
+*****************************************
+Reference correlation energy (doubles): -0.55024976
+Reference correlation energy (singles): -0.00138358
+MP3 correlation energy of reference state (a.u.) = -0.55163334
+
+******** <class 'pyscf.adc.uadc_ee.UADCEE'> ********
+max_space = 200
+max_cycle = 50
+conv_tol = 1e-08
+tol_residual = 1e-05
+max_memory 4000 MB (current use 491 MB)
+
+WARN: EE-ADC(3) <S^2> includes contributions up to ADC(2)-X only...
+
+
+*************************************************************
+                   ADC calculation summary
+*************************************************************
+adc(3) root 0  |  Energy (Eh) =   0.1028090519  |  Energy (eV) =   2.79757680  |  Osc. strength = 0.04368600  |  S^2 = 0.76476340  |  conv = True
+adc(3) root 1  |  Energy (Eh) =   0.1028090519  |  Energy (eV) =   2.79757680  |  Osc. strength = 0.04368600  |  S^2 = 0.76476340  |  conv = True
+
+
+------------------------------------------------------------------------------
+
+            PRISM: Open-Source implementation of ab initio methods
+                    for excited states and spectroscopy
+
+                               Version 0.9
+
+                   Copyright (C) 2026 Prism Developers
+                   Contributors: Nicholas Yiching Chiang
+                                 Carlos E. V. de Moura
+                                 Nishshanka M. Lakshan
+                                 Rajat S. Majumder
+                                 Ilia M. Mazin
+                                 Donna H. Odhiambo
+                                 Bryce Pickett
+                                 James D. Serna
+                                 Alexander Yu. Sokolov
+
+            Unless required by applicable law or agreed to in
+            writing, software distributed under the GNU General
+            Public License v3.0 and is distributed on an "AS IS"
+            BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+            either express or implied.
+
+            See the License for the specific language governing
+            permissions and limitations.
+
+            Available at https://github.com/sokolov-group/prism
+
+------------------------------------------------------------------------------
+
+Importing Pyscf objects...
+
+Collecting reference wavefunction information...
+Reference wavefunction: scf-RHF
+
+
+Importing SR-ADC from PYSCF...
+Importing uadc_ee...
+
+Importing prism.load.SRADC...
+Collecting RDM1s and Spin quantum number...
+Employing collect_sf_ee
+
+*****collect_sf_ee*****
+Condsidering Ref state in rdm...
+Take MPn E_ref as ground state energy 
+E_ref=[-1792.07017051 -1791.96736146 -1791.96736146]
+
+WARN: EE-ADC(3) <S^2> includes contributions up to ADC(2)-X only...
+
+S_old_total=
+[0.5        0.50735465 0.50735465]
+Transforming rdm_bb in mo_a basis
+
+
+Initializing SF_OBJECT...
+
+ms_ref is None. Obtaining ms_ref from rdm_aabb_ref...
+
+*****rotate_rdm1s_to_ms*****
+degeneracy_atol=1e-05
+deg_list=[1, 2]
+S_ref is diagonal
+Energy is same after rotation
+
+*****get_sf_ref*****
+Ms is diagonal
+Choicing ms_ref as positive minimum
+ms_ref=0.5
+odds electrons...
+roots_old=3
+roots_ref=3
+S_ref=[0.5, 0.5, 0.5]
+ms_ref=0.5
+E_ref=[-1792.0701705138097, -1791.9673614618814, -1791.9673614618855]
+Performing state-interaction spin–orbit coupling calculation within spin-free framework...
+Calculating Wigner 1-RDM...
+> CPU time for total bp calculation     10.34 sec, wall time      5.71 sec
+Calculating magnetic dipole moment...
+Coordinate system origin (charge, Bohr) = [0.         0.         0.09722946]
+
+Calculating g-tensor...
+
+Target State index = 1
+Micro state index: 1 to 2
+Calculating g-tensor for multiplicity = 2
+Defining J, J-1, ... -J+1, -J
+
+Summary of state-interaction BP calculation
+Note that S is expected values. ms is is determined from the maximum-weight state.
+-------------------------------------------------------------------------------------------------------------------------- 
+  State    S    ms(weight)          E(total)           E(eV)          dE(eV)      dE(nm)       dE(cm-1)        Osc Str.
+-------------------------------------------------------------------------------------------------------------------------- 
+    1     0.5    0.5(1.00)    -1792.070177961647 -48764.71379242       0.0000                      0.0000               
+    2     0.5   -0.5(1.00)    -1792.070177961645 -48764.71379242       0.0000                      0.0000               
+    3     0.5   -0.5(0.50)    -1791.968129685911 -48761.93691737       2.7769     446.4882     22397.0077      0.04336340
+    4     0.5    0.5(0.50)    -1791.968129685911 -48761.93691737       2.7769     446.4882     22397.0077      0.04336340
+    5     0.5    0.5(0.28)    -1791.966585790018 -48761.89490583       2.8189     439.8339     22735.8537      0.04401556
+    6     0.5   -0.5(0.28)    -1791.966585790017 -48761.89490583       2.8189     439.8339     22735.8537      0.04401556
+-------------------------------------------------------------------------------------------------------------------------- 
+
+Magnetic g-tensor principal axes:
+[[ 0.962343  0.271836 -0.      ]
+ [ 0.271836 -0.962343  0.      ]
+ [ 0.        0.        1.      ]]
+
+Magnetic g-factors (ge = 2.002319):
+      1.981441,       1.981441,       2.002173
+     -0.020878,      -0.020878,      -0.000146 (g-shift)
+       -20.878,        -20.878,         -0.146 (g-shift, ppt)

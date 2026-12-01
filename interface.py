@@ -752,15 +752,13 @@ class PYSCF:
                 self.log.info("Importing uadc_ea...")
                 from pyscf.adc import uadc_ea
                 self.make_rdm1_eigenvectors = uadc_ea.make_rdm1_eigenvectors
-                # TODO: Once pyscf has get_spin_square for EA, change it
-                self.get_spin_square = None
+                self.get_spin_square = uadc_ea.get_spin_square
 
             elif adc.method_type.lower() == "ip" :
                 self.log.info("Importing uadc_ip...")
                 from pyscf.adc import uadc_ip
                 self.make_rdm1_eigenvectors = uadc_ip.make_rdm1_eigenvectors
-                # TODO: Once pyscf has get_spin_square for IP, change it
-                self.get_spin_square = None
+                self.get_spin_square = uadc_ip.get_spin_square
 
             elif adc.method_type.lower() == "ee":
                 self.log.info("Importing uadc_ee...")
@@ -769,9 +767,9 @@ class PYSCF:
                 self.get_spin_square = uadc_ee.get_spin_square
 
         import prism.load
-        adc_prism = prism.load.SRADC(self, adc)
+        sradc_prism = prism.load.SRADC(self, adc)
         
-        return adc_prism
+        return sradc_prism
 
     def import_casscf(self):
         '''
