@@ -40,7 +40,7 @@ E,U,P,X = myadc.kernel(nroots=10)
 
 interface = prism.interface.PYSCF(mf)
 adc_prism = interface.import_sradc(myadc)
-general_sf = adc_prism.import_sf()
+general_sf = adc_prism.init_soc()
 general_sf.soc = "BP"
 general_sf.gtensor=True
 

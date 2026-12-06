@@ -735,11 +735,11 @@ class PYSCF:
 
         self.log.info("\nImporting SR-ADC from PYSCF...")
 
-        #If self has mc and adc, run_soc doesn't know should run soc-casscf or si-adc
+        # If self has mc and adc, run_soc doesn't know should run soc-casscf or si-adc
         if self.mc:
             raise Exception('ADC object can not be loaded after loding mc')
 
-        #Define ADC function in interface
+        # Define ADC function in interface
         if adc.ncvs:
             self.log.info("Importing uadc_ip_cvs instead of uadc_ip...")
             from pyscf.adc import uadc_ip_cvs
@@ -766,8 +766,8 @@ class PYSCF:
                 self.make_rdm1_eigenvectors = uadc_ee.make_rdm1_eigenvectors
                 self.get_spin_square = uadc_ee.get_spin_square
 
-        import prism.load
-        sradc_prism = prism.load.SRADC(self, adc)
+        import prism.import_module
+        sradc_prism = prism.import_module.SRADC(self, adc)
         
         return sradc_prism
 
@@ -778,8 +778,8 @@ class PYSCF:
 
         self.log.info("\nImporting CASSCF in SF_OBJECT...")
 
-        import prism.load
-        casscf_prism = prism.load.CASSCF(self)
+        import prism.import_module
+        casscf_prism = prism.import_module.CASSCF(self)
         
         return casscf_prism
 

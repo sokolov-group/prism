@@ -10,7 +10,7 @@ def collect_sf(method):
 
     method.log.info("Collecting RDM1s and Spin quantum number...")
     
-    #Parameter         
+    # Parameter         
     nmo                 = method.nmo               
     ncas                = method.ncas              
     ncore               = method.ncore             
@@ -45,13 +45,13 @@ def collect_sf(method):
             rdm_aabb[1, I, J, ncore:ncore+ncas, ncore:ncore+ncas] = tmprdm_aabb[1]
 
             if I == J:
-                #uncorrelated diagonal terms
+                # Uncorrelated diagonal terms
                 rdm_aabb[:,I, J, :ncore, :ncore] = np.identity(ncore)  
 
-    #If Ms=0 , CG coefficent vanish...
+    # If Ms=0 , CG coefficent vanish...
     if ms[0] != 0:
 
-        #Save NECESSARY parameter of state-interaction calculations
+        # Save NECESSARY parameter of state-interaction calculations
         method.E_ref = e_ref
         method.rdm_aabb_ref = rdm_aabb
         method.S_ref = S
@@ -88,11 +88,11 @@ def collect_sf(method):
                     rdm_aabb_plus[1, I, J, ncore : ncore + ncas, ncore : ncore + ncas] = tmprdm_aabb_plus[1]
 
                     if I == J:
-                        #uncorrelated diagonal terms
+                        # Uncorrelated diagonal terms
                         rdm_aabb_plus[:,I, J, :ncore, :ncore] = np.identity(ncore)
 
 
-        #Save NECESSARY parameter of state-interaction calculations
+        # Save NECESSARY parameter of state-interaction calculations
         method.E_ref = e_ref
         method.rdm_aabb_ref = rdm_aabb
         method.S_ref = S

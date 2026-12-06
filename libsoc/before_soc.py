@@ -75,15 +75,15 @@ def rotate_rdm1s_to_ms(method):
 
     method.log.info("\n*****rotate_rdm1s_to_ms*****")
 
-    #warning: make sure nmo_b is always equal nmo_a
+    # Warning: make sure nmo_b is always equal nmo_a
 
-    #parameter
+    # Parameter
     rdm_aabb_old = method.rdm_aabb_ref.copy()
     S_ref_old    = method.S_ref.copy()
     E_ref_old     = method.E_ref.copy()
     n_state      = len(E_ref_old)
 
-    #Calculating ms by using rdm_aabb
+    # Calculating ms by using rdm_aabb
     Sz_en_tot = np.zeros(n_state)
     Sz_evec_total = np.zeros((n_state,n_state))
 
@@ -100,7 +100,7 @@ def rotate_rdm1s_to_ms(method):
     method.log.extra("Ms_old_total=")
     method.log.extra("%s", Ms_ref_old)
 
-    #Compute rotation matrix to get Ms states
+    # Compute rotation matrix to get Ms states
     for K in range(len(deg_list)):
         I = int(np.sum(deg_list[0:K]))
         J = I + deg_list[K]
@@ -114,10 +114,10 @@ def rotate_rdm1s_to_ms(method):
     method.log.extra("Sz_evec_total=")
     method.log.extra("%s", Sz_evec_total)
 
-    #Rotate rdm_aabb_old in Ms basis
+    # Rotate rdm_aabb_old in Ms basis
     rdm_aabb_new = np.einsum('ai,KibIJ,bj->KajIJ',np.conj(Sz_evec_total).T , rdm_aabb_old , Sz_evec_total)
 
-    #Rotate S_ref_old in Ms basis
+    # Rotate S_ref_old in Ms basis
     S_new = np.einsum('ai,ib,bj->aj',np.conj(Sz_evec_total).T , np.diag(S_ref_old) , Sz_evec_total)
     method.log.extra("Make sure S_ref:")
     method.log.extra("%s", S_new)
@@ -126,7 +126,7 @@ def rotate_rdm1s_to_ms(method):
     else:
         method.log.info("S_ref is diagonal")
 
-    #Rotate E_new in Ms basis
+    # Rotate E_new in Ms basis
     E_new = np.einsum('ai,ib,bj->aj',np.conj(Sz_evec_total).T , np.diag(E_ref_old) , Sz_evec_total)
     method.log.extra("Make sure E:")
     method.log.extra("%s", E_new)
@@ -136,10 +136,10 @@ def rotate_rdm1s_to_ms(method):
     else:
         raise Exception("E_new change energy")
 
-    #Update NECESSARY parameter of state-interaction calculations
+    # Update NECESSARY parameter of state-interaction calculations
     method.rdm_aabb_ref = rdm_aabb_new
-    method.S_ref = np.diagonal(S_new) #Save S_total
-    method.E_ref = E_new #Save E_new
+    method.S_ref = np.diagonal(S_new) # Save S_total
+    method.E_ref = E_new # Save E_new
 
 
 def get_sf_ref(method, spin):
@@ -161,14 +161,14 @@ def get_sf_ref(method, spin):
 
     method.log.info("\n*****get_sf_ref*****")
 
-    #Parameter
+    # Parameter
     rdm_aabb_old = method.rdm_aabb_ref.copy()
     S_ref_old    = method.S_ref.copy()
     E_ref_old     = method.E_ref.copy()
     n_state      = len(E_ref_old)
 
 
-    #Recalculate Ms to make sure Ms
+    # Recalculate Ms to make sure Ms
     Ms=np.zeros((n_state,n_state))
     for I in range(n_state):
         for J in range(n_state):
@@ -182,7 +182,7 @@ def get_sf_ref(method, spin):
     else:
         method.log.info("Ms is diagonal")
 
-    #Obtain reasonavle S and Ms
+    # Obtain reasonavle S and Ms
     sz = np.diagonal(Ms)
     sz = np.round(sz* 2) / 2
     sz = sz.tolist()
@@ -191,7 +191,7 @@ def get_sf_ref(method, spin):
     S_ref_old = S_ref_old.tolist()
     S_ref_old = [round(elem,2) for elem in S_ref_old ]
 
-    #Choice ms as positive minimum
+    # Choice ms as positive minimum
     if method.ms_ref_select is None:
         method.log.info("Choicing ms_ref as positive minimum")
         ms_ref = min((x for x in sz if x > 0), default=None) #Choice ms as positive minimum
@@ -204,15 +204,15 @@ def get_sf_ref(method, spin):
         ms_ref = method.ms_ref_select
     method.log.info("ms_ref=%s", ms_ref)
 
-    #Find index of ms=ms_ref microstates
+    # Find index of ms=ms_ref microstates
     ref_index = []
     for i in range(n_state):
         if (np.abs(sz[i]-ms_ref)) < 1e-5:
             ref_index.append(i)
 
-    #Discard unreasonable spin state 
+    # Discard unreasonable spin state 
     ref_index_S = []
-    #even electron, S sohuld be 0,1,2,3....
+    # Even electron, S sohuld be 0,1,2,3....
     if spin % 2 == 0:
         method.log.info("even electrons...")
         for i in range(len(ref_index)):
@@ -225,7 +225,7 @@ def get_sf_ref(method, spin):
             else:
                 method.log.info("Discarding no .5 .0  S=%.1f state" %S_check)
         
-    #odd electron, S sohuld be 0.5, 1.5, 2.5, 3.5....
+    # Odd electron, S sohuld be 0.5, 1.5, 2.5, 3.5....
     else:
         method.log.info("odds electrons...")
         for i in range(len(ref_index)):
@@ -238,7 +238,7 @@ def get_sf_ref(method, spin):
             else:
                 method.log.info("Discarding no .5 .0 S=%.1f state" %S_check)
 
-    #Pick ms=ms_ref microstates
+    # Pick ms=ms_ref microstates
     n_state_ref = len(ref_index_S)
     rdm_aabb_ref = np.zeros((2,n_state_ref, n_state_ref, len(rdm_aabb_old[0,0,0]),len(rdm_aabb_old[0,0,0])))
     E_ref = []
@@ -252,13 +252,13 @@ def get_sf_ref(method, spin):
             J = ref_index_S[j]
             rdm_aabb_ref[:,i,j] = rdm_aabb_old[:,I,J]
 
-    #Save NECESSARY parameter of state-interaction calculations
+    # Save NECESSARY parameter of state-interaction calculations
     method.E_ref = E_ref
     method.rdm_aabb_ref = rdm_aabb_ref
     method.S_ref = S_ref
     method.ms_ref = ms_ref
 
-    #Print final result
+    # Print final result
     method.log.info("roots_old=%s",n_state)
     method.log.info("roots_ref=%s",n_state_ref)
     method.log.info("S_ref=%s",S_ref)

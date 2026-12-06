@@ -1,6 +1,9 @@
 import sys
 import os
 import numpy as np
+from prism.import_module import casscf
+from prism.import_module import sradc
+import prism.general_sf
 
 
 class SRADC:
@@ -15,7 +18,7 @@ class SRADC:
 
         self.log.info("\nImporting prism.load.SRADC...")
 
-        #ADC information
+        # ADC information
         self.ovlp = interface.ovlp
         self.adc = adc
         self.method_type = adc.method_type.lower()
@@ -33,34 +36,29 @@ class SRADC:
         self.nmo_b = adc.nocc_b + adc.nvir_b
         self.ncvs = adc.ncvs
 
-        #MPn ref information
+        # MPn ref information
         self.e_corr_MPn = adc.e_corr
         self.scf_energy = adc.scf_energy
         self.E_ref_abs= self.e_corr_MPn + self.scf_energy
 
-        #MO:
+        # MO:
         self.mo = adc.mo_coeff.copy()
         self.nmo = len(self.mo[0])
 
-        #Load adc function from interface...
+        # Load adc function from interface...
         self.make_rdm1_eigenvectors = self.interface.make_rdm1_eigenvectors
         self.get_spin_square = self.interface.get_spin_square
 
 
-        #determine number of unpair electron in ADC
+        # Determine number of unpair electron in ADC
         spin = self.interface.mol.spin
         if self.method_type in ("ea", "ip") :
-            if spin == 0:
-                self.spin = spin+1
-            else:
-                #if unpair electon larger than zeoro, ea will add beta electron?
-                #TODO: Make sure again after pyscf updata spinsquare function for IP EA
-                self.spin = spin+1
+            self.spin = spin+1
 
         elif self.method_type == "ee" :
             self.spin = spin
 
-        #flag
+        # Flag
         if self.method_type == "ee":
             self.add_ref_ee = True  #determine whether add ref state or not in SI-EE-ADC calculation
         else:
@@ -72,15 +70,13 @@ class SRADC:
         self.rdm_aabb_ref = None
         self.S_ref = None
 
-    def import_sf(self):
+    def init_soc(self):
 
-        #Compute RDM1s, S for SOC
-        from prism.load import sradc
+        # Compute RDM1s, S for SOC
         sradc.collect_sf(self)
 
-        #Import general_sf for SOC calculation
-        import prism.general_sf
-        general_sf = prism.general_sf.SF_OBJECT(self.interface, self)
+        # Import general_sf for SOC calculation
+        general_sf = prism.general_sf.GENERAL_SF(self.interface, self)
         
 
         return general_sf
@@ -99,7 +95,7 @@ class CASSCF:
         self.log.info("\nImporting prism.load.CASSCF...")
 
 
-        #CASSCF informtion:
+        # CASSCF informtion:
         self.mc                     = interface.mc
         self.mo                     = interface.mo
         self.nmo                    = len(self.mo[0])
@@ -117,15 +113,13 @@ class CASSCF:
         self.ms_ref = None
         self.rdm_aabb_plus_ref = None
 
-    def import_sf(self):
+    def init_soc(self):
 
-        #Compute RDM1s, S for SOC
-        from prism.load import casscf
+        # Compute RDM1s, S for SOC
         casscf.collect_sf(self)
 
-        #Import general_sf for SOC calculation
-        import prism.general_sf
-        general_sf = prism.general_sf.SF_OBJECT(self.interface, self)
+        # Import general_sf for SOC calculation
+        general_sf = prism.general_sf.GENERAL_SF(self.interface, self)
         
 
         return general_sf

@@ -21,11 +21,12 @@ def compute_properties(method, en_soc, evec_soc, rdm_aabb_ref, S_ref):
     OUTPUT:
     osc_str_soc: oscillator strengths after soc calculation
     '''
-    #Parameter
+
+    # Parameter
     nmo = rdm_aabb_ref.shape[4]
 
-    #Compute OSC
-    #compute soc rdm
+    # Compute osc
+    # Compute soc rdm
     rdm_sf = rdm_aabb_ref[0] + rdm_aabb_ref[1]
     I_total = []
     S_total = []
@@ -74,7 +75,7 @@ def compute_properties(method, en_soc, evec_soc, rdm_aabb_ref, S_ref):
             osc_str_soc_full.append(trans_prop.osc_strength(method.interface, e_diff, rdm_mo[  gs_index, gs_index+1:]))
         method.properties_soc["osc_strengths_full"] = osc_str_soc_full
     
-    #Compute magnetic properties
+    # Compute magnetic properties
     if (method.gtensor or method.mag_av or  method.sus_av or  method.mag_vec or method.sus_tensor):
         properties_mag = magnetic.compute_properties(method.interface, rdm_sf, en_soc, evec_soc, S_ref,  method = method)
         method.properties_soc.update(properties_mag)
@@ -146,7 +147,7 @@ def print_result(method, en_soc, evec_soc, S_ref, soc, method_name):
             method.log.info("%5d  %6.1f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12.4f %14.4f    %12.8f" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], e_ev, de_ev, de_nm, de_cm, osc_str_soc[p-1]))
     method.log.info("-------------------------------------------------------------------------------------------------------------------------- ")
 
-    # eigenvector analysis
+    # Eigenvector analysis
     if method.analyze_evec_soc:
         analyze_soc(method, evec_soc, S_ref)
     

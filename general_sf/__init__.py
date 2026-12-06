@@ -8,22 +8,22 @@ from prism.libsoc import before_soc
 from prism.libsoc import after_soc
 
 
-
-class SF_OBJECT:
+class GENERAL_SF:
     def __init__(self, interface, method=None, E_ref=None, rdm_aabb_ref=None, S_ref=None, mo=None, ms_ref=None, rdm_aabb_plus_ref=None):
+
         # General info
         self.interface = interface
         self.log = interface.log
         log = self.log
-        log.info("\n\nInitializing SF_OBJECT...")
+        log.info("\n\nInitializing GENERAL_SF...")
         self.stdout = interface.stdout
         self.verbose = interface.verbose
         self.max_memory = interface.max_memory
         self.ovlp = interface.ovlp
         
 
-        #Spin-free information
-        #NECESSARY parapeter of state-interaction calculations
+        # Spin-free information
+        # NECESSARY parameter of state-interaction calculations
         if method:
             self.E_ref        = method.E_ref
             self.rdm_aabb_ref = method.rdm_aabb_ref
@@ -54,11 +54,11 @@ class SF_OBJECT:
             self.ms_ref            = ms_ref
             self.rdm_aabb_plus_ref = rdm_aabb_plus_ref
 
-        #before_soc flag
+        # Before_soc flag
         self.deg_atol = 1e-5 # For rotate_rdm1s_to_ms: Absolute tolerance for determining whether two states have the same energy.
         self.ms_ref_select = None # For get_sf_ref: Select ms=ms_ref_select for state-interaction calculation.
 
-        #create soc flag
+        # Create soc flag
         before_soc.create_soc_flag(self)
     
 
@@ -66,7 +66,7 @@ class SF_OBJECT:
         '''
         Run SOC for SR-ADC or CASSCF
         '''
-        #Set memory
+        # Set memory
         self.interface.mol.max_memory = self.max_memory_soc
 
         if soc_type:
@@ -81,10 +81,10 @@ class SF_OBJECT:
             if self.save_sf:
                 before_soc.write_checkpoint_ms0(self.interface, E_ref, rdm_aabb_ref, rdm_aabb_plus_ref, S_ref, self.mo, name = self.name_sf) 
 
-            #Compute en_soc
+            # Compute en_soc
             en_soc, evec_soc = general_somf.state_interaction_soc_ms0(self.interface, E_ref, rdm_aabb_ref,  rdm_aabb_plus_ref, S_ref, self.mo, self.soc)
 
-        else:    #Ms is not 0 condition
+        else:    # Ms is not 0 condition
             if self.ms_ref is None:
                 self.log.info("\nms_ref is None. Obtaining ms_ref from rdm_aabb_ref...")
                 before_soc.rotate_rdm1s_to_ms(self)
@@ -100,17 +100,17 @@ class SF_OBJECT:
             if self.save_sf:
                 before_soc.write_checkpoint(self, E_ref, rdm_aabb_ref, S_ref, ms_ref, self.mo, name=self.name_sf)
 
-            #Compute en_soc
+            # Compute en_soc
             en_soc, evec_soc = general_somf.state_interaction_soc(self.interface, E_ref, rdm_aabb_ref, S_ref,  ms_ref, self.mo, self.soc)
 
-        #Compute properties
-        self.interface.mo = self.mo #Due to UHF's interface.mo = None. It is only has interface.mo_a and interface.mo_b 
+        # Compute properties
+        self.interface.mo = self.mo 
         after_soc.compute_properties(self, en_soc, evec_soc, rdm_aabb_ref, S_ref)
         
         # Print results obtained from ADC
         after_soc.print_result(self, en_soc, evec_soc, S_ref, self.soc, "calculation" )
 
-        #Print properties
+        # Print properties
         if "osc_strengths_full" in self.properties_soc:
             trans_prop.print_osc_strength(self.interface, self.properties_soc["osc_strengths_full"])
         if "magnetic_properties" in self.properties_soc:
