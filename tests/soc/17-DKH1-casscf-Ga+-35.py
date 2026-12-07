@@ -45,7 +45,7 @@ mc.analyze()
 
 interface = prism.interface.PYSCF(mf, mc, backend = 'opt_einsum')
 casscf_prism = interface.import_casscf()
-general_sf = casscf_prism.import_sf()
+general_sf = casscf_prism.init_soc()
 
 class KnownValues(unittest.TestCase):
 

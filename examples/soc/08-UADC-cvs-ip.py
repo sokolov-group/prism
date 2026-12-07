@@ -41,6 +41,6 @@ interface = prism.interface.PYSCF(mf)
 adc_prism = interface.import_sradc(myadc) 
 
 #Load adc_prism and collect rdm1s, S into SF_OBJECT for SOC calculation
-general_sf = adc_prism.import_sf()
+general_sf = adc_prism.init_soc()
 general_sf.soc = 'BP' # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)
 general_sf.run_soc()

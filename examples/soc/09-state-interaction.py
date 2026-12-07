@@ -37,7 +37,7 @@ myadc.kernel(nroots=6)
 
 interface = prism.interface.PYSCF(mf)
 adc_prism = interface.import_sradc(myadc)
-adc_prism_sf = adc_prism.import_sf()
+adc_prism_sf = adc_prism.init_soc()
 adc_prism_sf.analyze_evec_soc = True #For soc eigenvector analysis
 adc_prism_sf.soc = 'BP'   # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)
 adc_prism_sf.save_sf = True #Save inofrmation for SOC calculation
