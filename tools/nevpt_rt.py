@@ -150,6 +150,19 @@ def compute_init_cond_eigenstate(nevpt, evec_shape):
     init_cond /= norm
     nevpt.rt_init_cond = init_cond
 
+    log = nevpt.interface.log
+    log.info("\n  RT Initial state amplitudes")
+    log.info("    ----------------------------")
+    log.info(f"     {'Root':>4}  {'Amplitude':>12}")
+
+    for root, amplitude in enumerate(init_cond, start=1):
+        real_amplitude = amplitude.real
+        amplitude_text = "0" if real_amplitude == 0 else f"{real_amplitude:+.4e}"
+        log.info(f"     {root:4d}  {amplitude_text:>12}")
+
+    log.info("    ----------------------------")
+    log.info("")
+
     return init_cond
 
 
