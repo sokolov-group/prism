@@ -21,6 +21,7 @@
 from prism.nevpt import compute
 from prism.nevpt import nevpt
 from prism.nevpt import qd_nevpt
+import prism.libsoc.before_soc
 
 
 class NEVPT:
@@ -107,7 +108,6 @@ class NEVPT:
         self.rdm_order = 0                         # Default value of 0 (uncorrelated), 2 for correlated
 
         # Create SOC Flag
-        import prism.libsoc.before_soc
         prism.libsoc.before_soc.create_soc_flag(self)
         
         # Solvent methods

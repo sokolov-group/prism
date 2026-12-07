@@ -125,9 +125,9 @@ def print_result(method, en_soc, evec_soc, S_ref, soc, method_name):
 
     method.log.info("\nSummary of state-interaction %s %s", soc.upper(),method_name)
     method.log.info("Note that S is expected values. ms is is determined from the maximum-weight state.")
-    method.log.info("-------------------------------------------------------------------------------------------------------------------------- ")
-    method.log.info("  State    S    ms(weight)          E(total)           E(eV)          dE(eV)      dE(nm)       dE(cm-1)        Osc Str.")
-    method.log.info("-------------------------------------------------------------------------------------------------------------------------- ")
+    method.log.info("----------------------------------------------------------------------------------------------------------------------------- ")
+    method.log.info("  State      S      ms(weight)          E(total)          dE(a.u.)        dE(eV)      dE(nm)         dE(cm-1)      Osc Str. ")
+    method.log.info("----------------------------------------------------------------------------------------------------------------------------- ")
 
     e_gs = en_soc[0]
     e_tot = en_soc
@@ -141,21 +141,21 @@ def print_result(method, en_soc, evec_soc, S_ref, soc, method_name):
         de_ev = de * h2ev
         de_cm = de * h2cm
         if p == 0 or abs(de) < 1e-5:
-            method.log.info("%5d  %6.1f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12s %14.4f   %12s" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], e_ev, de_ev, " ", de_cm, " "))
+            method.log.info("%5d  %10.6f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12s %14.4f   %12s" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], de, de_ev, " ", de_cm, " "))
         else:
             de_nm = 10000000 / de_cm
-            method.log.info("%5d  %6.1f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12.4f %14.4f    %12.8f" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], e_ev, de_ev, de_nm, de_cm, osc_str_soc[p-1]))
-    method.log.info("-------------------------------------------------------------------------------------------------------------------------- ")
+            method.log.info("%5d  %10.6f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12.4f %14.4f    %12.8f" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], de, de_ev, de_nm, de_cm, osc_str_soc[p-1]))
+    method.log.info("-----------------------------------------------------------------------------------------------------------------------------")
 
     # Eigenvector analysis
     if method.analyze_evec_soc:
-        analyze_soc(method, evec_soc, S_ref)
+        analyze(method, evec_soc, S_ref)
     
     sys.stdout.flush()
     
     return 
 
-def analyze_soc(interface, evec_soc, S_ref):
+def analyze(interface, evec_soc, S_ref):
     '''
     Analyze the SOC-state composition in the spin-free state basis.
     ********

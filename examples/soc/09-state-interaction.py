@@ -50,7 +50,7 @@ adc_prism_sf.run_soc()
 
 
 E_ref, rdm_aabb_ref, S_ref, ms_ref, mo = prism.libsoc.before_soc.read_checkpoint("09-state-interaction.h5")
-interface_sf = prism.general_sf.SF_OBJECT(interface, E_ref=E_ref, rdm_aabb_ref=rdm_aabb_ref, S_ref=S_ref, mo=mo) #if ms_ref is not provided, Prism will compute ms_ref based on rdm_aabb_ref
+interface_sf = prism.general_sf.GENERAL_SF(interface, E_ref=E_ref, rdm_aabb_ref=rdm_aabb_ref, S_ref=S_ref, mo=mo) #if ms_ref is not provided, Prism will compute ms_ref based on rdm_aabb_ref
 interface_sf.analyze_evec_soc = True #For soc eigenvector analysis
 interface_sf.spin = 1 #Becasue EA-ADC add one electron
 interface_sf.soc = 'BP'   # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)

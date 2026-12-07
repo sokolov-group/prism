@@ -16,7 +16,7 @@ class SRADC:
         self.stdout = interface.stdout
         self.verbose = interface.verbose
 
-        self.log.info("\nImporting prism.load.SRADC...")
+        self.log.info("\nImporting prism.import_module.SRADC...")
 
         # ADC information
         self.ovlp = interface.ovlp
@@ -92,7 +92,7 @@ class CASSCF:
         self.stdout = interface.stdout
         self.verbose = interface.verbose
 
-        self.log.info("\nImporting prism.load.CASSCF...")
+        self.log.info("\nImporting prism.import_module.CASSCF...")
 
 
         # CASSCF informtion:

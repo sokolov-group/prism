@@ -180,11 +180,11 @@ def state_interaction_soc_ms0(interface, en, rdm_aabb, rdm_aabb_plus, S, mo, soc
     if (soc=="breit-pauli" or soc=="bp"):
         soc_name = "BP"
     
-    elif(soc=="x2c-1" or soc=="x2c-1" or soc=="dkh1"):
+    elif(soc=="x2c-1" or soc=="x2c-1" or soc=="dkh1" or soc=="xdkh1"):
         interface.log.info("\nNote that SOC Hamiltionian is sf-X2C-1e+so-DKH1 instead of usual DKH. \n")  
         soc_name = "sf-X2C-1e+so-DKH1"
     
-    elif(soc=="x2c-2" or soc=="x2c-2" or soc=="dkh2"):
+    elif(soc=="x2c-2" or soc=="x2c-2" or soc=="dkh2" or soc=="xdkh2"):
         raise Exception("The sf-X2C-1e+so-DKH2 implementation in Prism is still incomplete.")
     
     else:
@@ -296,7 +296,7 @@ def get_soc_integrals(interface, soc, rdm1ao, mo):
         hsocint += prefactor * somf.get_wso(mol)
         hsocint -= prefactor * somf.get_fso2e_bp(mol, rdm1ao)
 
-    elif (soc=="x2c-1" or soc=="x2c1" or soc=="dkh1"):
+    elif (soc=="x2c-1" or soc=="x2c1" or soc=="dkh1" or soc=="xdkh1"):
 
         #set up xmol and contr_coeff
         xmol, contr_coeff = interface.X2C(mol).get_xmol()

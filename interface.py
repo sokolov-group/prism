@@ -752,13 +752,13 @@ class PYSCF:
                 self.log.info("Importing uadc_ea...")
                 from pyscf.adc import uadc_ea
                 self.make_rdm1_eigenvectors = uadc_ea.make_rdm1_eigenvectors
-                self.get_spin_square = uadc_ea.get_spin_square
+                self.get_spin_square = None #uadc_ea.get_spin_square
 
             elif adc.method_type.lower() == "ip" :
                 self.log.info("Importing uadc_ip...")
                 from pyscf.adc import uadc_ip
                 self.make_rdm1_eigenvectors = uadc_ip.make_rdm1_eigenvectors
-                self.get_spin_square = uadc_ip.get_spin_square
+                self.get_spin_square = None #uadc_ip.get_spin_square
 
             elif adc.method_type.lower() == "ee":
                 self.log.info("Importing uadc_ee...")

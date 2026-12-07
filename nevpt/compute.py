@@ -183,9 +183,9 @@ def print_results(nevpt):
 
         nevpt.log.info("\nSummary of results for the %s calculation with the %s reference:" % (nevpt.soc.upper()+"-"+nevpt.method_type.upper()+"-"+nevpt.method.upper(), nevpt.interface.reference.upper()))
         nevpt.log.info("Note that S is expected values. ms is is determined from the maximum-weight state.")
-        nevpt.log.info("-------------------------------------------------------------------------------------------------------------------------- ")
-        nevpt.log.info("  State    S    ms(weight)         E(total)           dE(a.u.)        dE(eV)      dE(nm)       dE(cm-1)         Osc Str.   ")
-        nevpt.log.info("-------------------------------------------------------------------------------------------------------------------------- ")
+        nevpt.log.info("----------------------------------------------------------------------------------------------------------------------------- ")
+        nevpt.log.info("  State      S      ms(weight)          E(total)          dE(a.u.)        dE(eV)     dE(nm)          dE(cm-1)      Osc Str. ")
+        nevpt.log.info("----------------------------------------------------------------------------------------------------------------------------- ")
 
     else:
         nevpt.log.info("\nSummary of results for the %s calculation with the %s reference:" % (nevpt.method_type.upper()+"-"+nevpt.method.upper(), nevpt.interface.reference.upper()))
@@ -219,22 +219,25 @@ def print_results(nevpt):
         de_cm = de * h2cm
         if p == 0 or abs(de) < 1e-5:
             if nevpt.soc:
-                nevpt.log.info("%5d  %6.1f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12s %14.4f   %12s" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], de, de_ev, " ", de_cm, " "))
+                nevpt.log.info("%5d  %10.6f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12s %14.4f   %12s" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], de, de_ev, " ", de_cm, " "))
             else:
                 nevpt.log.info("%5d       %2d      %20.12f %14.8f %12.4f %12s %14.4f   %12s" % ((p+1), deg, e_tot[p], de, de_ev, " ", de_cm, " "))
         else: 
             de_nm = 10000000 / de_cm
             if nevpt.soc:
-                nevpt.log.info("%5d  %6.1f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12.4f %14.4f    %12.8f" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], de, de_ev, de_nm, de_cm, osc_str[p-1]))
+                nevpt.log.info("%5d  %10.6f  %5.1f(%0.2f)  %20.12f %14.8f %12.4f %12.4f %14.4f    %12.8f" % ((p+1), S_soc[p], ms_soc_max[p], weight_soc_max[p], e_tot[p], de, de_ev, de_nm, de_cm, osc_str[p-1]))
             else:
                 nevpt.log.info("%5d       %2d      %20.12f %14.8f %12.4f %12.4f %14.4f   %12.8f" % ((p+1), deg, e_tot[p], de, de_ev, de_nm, de_cm, osc_str[p-1]))
-
-    nevpt.log.info("----------------------------------------------------------------------------------------------------------------")
+    
+    if nevpt.soc:
+        nevpt.log.info("-----------------------------------------------------------------------------------------------------------------------------")
+    else:
+        nevpt.log.info("------------------------------------------------------------------------------------------------------------------")
 
     # eigenvector analysis for soc
     if nevpt.soc and nevpt.analyze_evec_soc:
         import prism.libsoc.after_soc
-        prism.libsoc.after_soc.analyze_soc(nevpt.interface, evec_soc, S)
+        prism.libsoc.after_soc.analyze(nevpt.interface, evec_soc, S)
 
     if "osc_strengths_full" in nevpt.properties:
         trans_prop.print_osc_strength(nevpt.interface, nevpt.properties["osc_strengths_full"])
