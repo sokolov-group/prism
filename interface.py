@@ -151,7 +151,7 @@ class PYSCF:
     def compute_rhf_reference(self):
 
         self.reference = "scf"
-        self.log.info("Reference wavefunction: %s-%s\n" % (self.reference, "RHF"))
+        self.log.info("Reference wavefunction: %s\n" % self.reference)
 
         mf = self.mf
         self.max_memory = mf.max_memory
@@ -181,15 +181,15 @@ class PYSCF:
 
     def compute_uhf_reference(self):
 
-        self.reference = "scf"
-        self.log.info("Reference wavefunction: %s-%s\n" % (self.reference, "UHF"))
+        self.reference = "unrestricted_scf"
+        self.log.info("Reference wavefunction: %s\n" % self.reference)
 
         mf = self.mf
         self.max_memory = mf.max_memory
 
-        self.mo = mf.mo_coeff.copy()
+        self.mo = tuple(mo.copy() for mo in mf.mo_coeff)
 
-        self.mo_energy = mf.mo_energy.copy()
+        self.mo_energy = tuple(energy.copy() for energy in mf.mo_energy)
 
         self.symmetry = mf.mol.symmetry
         self.e_ref = [mf.e_tot]
