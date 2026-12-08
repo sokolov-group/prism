@@ -41,12 +41,18 @@ mc.analyze()
 
 
 interface = prism.interface.PYSCF(mf, mc, backend = 'opt_einsum')
-interface.soc = "bp"
-interface.mag_av = True
-interface.sus_av = True
-interface.mag_vec = True
-interface.sus_tensor = True
-interface.step_h_s = 0.001 
+#Load interface in to SF_OBJECT for SOC calculation
+casscf_prism = interface.import_casscf() 
+
+#Load casscf_prism and collect rdm1s, S into SF_OBJECT for SOC calculation
+general_sf = casscf_prism.init_soc()
+general_sf.soc = "bp"
+#Below Key is same in 04-qdnevpt2-SUS.py
+general_sf.mag_av = True
+general_sf.sus_av = True
+general_sf.mag_vec = True
+general_sf.sus_tensor = True
+general_sf.step_h_s = 0.001 
 
 Bs_list = []
 for i in range(15):
@@ -58,14 +64,14 @@ for i in range(21):
     T = 14.75 * i + 5
     T_list.append(T)
 
-interface.Bs_powder_M = Bs_list 
-interface.T_powder_M = [1.8]
-interface.T_powder_chi = T_list
-interface.Bs_powder_chi = [0.1]
-interface.B_vec_M = [0,0,1]
-interface.Bs_vec_M = Bs_list 
-interface.T_vec_M = [1.8]
-interface.B_vec_chi = [0,0,1]
-interface.Bs_vec_chi = [0.1]
-interface.T_vec_chi = [5,100,200,250]
-interface.run_soc()
+general_sf.Bs_powder_M = Bs_list 
+general_sf.T_powder_M = [1.8]
+general_sf.T_powder_chi = T_list
+general_sf.Bs_powder_chi = [0.1]
+general_sf.B_vec_M = [0,0,1]
+general_sf.Bs_vec_M = Bs_list 
+general_sf.T_vec_M = [1.8]
+general_sf.B_vec_chi = [0,0,1]
+general_sf.Bs_vec_chi = [0.1]
+general_sf.T_vec_chi = [5,100,200,250]
+general_sf.run_soc()

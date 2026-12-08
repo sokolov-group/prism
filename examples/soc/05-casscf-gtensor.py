@@ -41,6 +41,11 @@ mc.analyze()
 
 
 interface = prism.interface.PYSCF(mf, mc, backend = 'opt_einsum')
-interface.gtensor = True
-interface.soc = "bp"
-interface.run_soc()
+#Load interface in to SF_OBJECT for SOC calculation
+casscf_prism = interface.import_casscf() 
+
+#Load casscf_prism and collect rdm1s, S into SF_OBJECT for SOC calculation
+general_sf = casscf_prism.init_soc()
+general_sf.gtensor = True # Turn on g-tensor calculation
+general_sf.soc = "bp" # Possible methods: Breit-Pauli (BP), DKH1 (x2c-1)
+general_sf.run_soc()

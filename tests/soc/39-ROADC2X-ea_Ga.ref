@@ -1,0 +1,299 @@
+#INFO: **** input file is /home/chiang.272/prism/tests/soc/30-ROADC2X-ea_Ga.py ****
+import unittest
+import numpy as np
+import math
+import pyscf.gto
+from pyscf import adc
+from pyscf import scf
+import prism.interface
+
+
+
+np.set_printoptions(suppress=True)
+
+mol = pyscf.gto.Mole()
+mol.atom = [
+            ['Ga', (0.0, 0.0, 0.0)]]
+mol.basis = 'def2-tzvp'  
+mol.symmetry = False
+mol.spin = 1
+mol.verbose = 4
+mol.charge = +2
+mol.build()
+
+
+mf = scf.RHF(mol).x2c()
+mf.conv_tol = 1e-12
+mf.kernel()
+
+myadc = adc.ADC(mf)
+myadc.method_type = "ea"
+myadc.method = "adc(2)-X"
+myadc.conv_tol = 1e-12
+myadc.tol_residual = 1e-6
+myadc.approx_trans_moments = False
+E,U,P,X = myadc.kernel(nroots=7)
+
+interface = prism.interface.PYSCF(mf)
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.import_sf()
+general_sf.soc = "bp"
+general_sf.ms_ref_select = 1
+en_soc, properties = general_sf.run_soc()
+
+exit()
+
+class KnownValues(unittest.TestCase):
+
+    def test_pyscf(self):
+        self.assertAlmostEqual(E[0],   -0.7286186401 , 5)
+        self.assertAlmostEqual(E[1],   -0.5228365288 , 5)
+        self.assertAlmostEqual(E[2],   -0.5228365287 , 5)
+        self.assertAlmostEqual(E[3],   -0.5228365287 , 5)
+        self.assertAlmostEqual(E[4],   -0.4796273507 , 5)
+        self.assertAlmostEqual(E[5],   -0.4796273507 , 5)
+        self.assertAlmostEqual(E[6],   -0.4796273507 , 5)
+
+
+
+        
+
+    def test_prism(self):
+
+        en_soc, properties = general_sf.run_soc()
+
+        self.assertAlmostEqual(en_soc[0],   -0.526415703991 , 5)
+        self.assertAlmostEqual(en_soc[1],   -0.524626116371 , 5)
+        self.assertAlmostEqual(en_soc[2],   -0.524626116369 , 5)
+        self.assertAlmostEqual(en_soc[3],   -0.524626116367 , 5)
+        self.assertAlmostEqual(en_soc[4],   -0.521046941128 , 5)
+        self.assertAlmostEqual(en_soc[5],   -0.521046941128 , 5)
+        self.assertAlmostEqual(en_soc[6],   -0.521046941126 , 5)
+        self.assertAlmostEqual(en_soc[7],   -0.521046941124 , 5)
+        self.assertAlmostEqual(en_soc[8],   -0.521046941124 , 5)
+
+
+
+
+
+
+        
+
+
+if __name__ == "__main__":
+    print("ROADC-ea test")
+    unittest.main()
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='asccbc-nc206140.asc.ohio-state.edu', release='4.18.0-553.184.1.el8_10.x86_64', version='#1 SMP Wed Nov 4 00:21:12 EST 2026', machine='x86_64')  Threads 24
+Python 3.9.25 (main, Nov  3 2025, 22:33:05) 
+[GCC 11.2.0]
+numpy 2.0.1  scipy 1.13.1  h5py 3.14.0
+Date: Mon Nov 30 17:49:21 2026
+PySCF version 2.15.0
+PySCF path  /home/chiang.272/pyscf
+GIT ORIG_HEAD 307b0c86bafa740dd23e4630170beb429a759ce7
+GIT HEAD (branch master) 53773b862efbe3b9066a10beb27778345a902bd1
+PySCF extension path  /home/chiang.272/pyscf
+
+[ENV] PYSCF_EXT_PATH /home/chiang.272:/home/chiang.272/pyscf
+[CONFIG] conf_file None
+[INPUT] verbose = 4
+[INPUT] num. atoms = 1
+[INPUT] num. electrons = 29
+[INPUT] charge = 2
+[INPUT] spin (= nelec alpha-beta = 2S) = 1
+[INPUT] symmetry False subgroup None
+[INPUT] Mole.unit = angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 Ga     0.000000000000   0.000000000000   0.000000000000 AA    0.000000000000   0.000000000000   0.000000000000 Bohr   0.0
+
+nuclear repulsion = 0
+number of shells = 16
+number of NR pGTOs = 100
+number of NR cGTOs = 48
+basis = def2-tzvp
+ecp = {}
+CPU time:         2.62
+
+
+******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eROHF'> ********
+method = sfX2C1eROHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-12
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /scratch/local/tmpob4q1h14
+max_memory 4000 MB (current use 98 MB)
+num. doubly occ = 14  num. singly occ = 1
+
+
+******** <class 'pyscf.x2c.sfx2c1e.SpinFreeX2CHelper'> ********
+approx = 1e
+xuncontract = 1
+Set gradient conv threshold to 1e-06
+init E= -1937.6835789392
+  HOMO = -0.415233495245228  LUMO = 0.014451696724821  gap/eV = 11.69233
+cycle= 1 E= -1937.38438623047  delta_E= 0.299  |g|= 0.243  |ddm|= 0.928
+  HOMO = -0.911562289082012  LUMO = -0.495597613675331  gap/eV = 11.31898
+cycle= 2 E= -1937.40845492285  delta_E= -0.0241  |g|= 0.202  |ddm|= 0.663
+  HOMO = -0.892685705320043  LUMO = -0.482810726306644  gap/eV = 11.15327
+cycle= 3 E= -1937.41123395683  delta_E= -0.00278  |g|= 0.0152  |ddm|= 0.0595
+  HOMO = -0.881159703474447  LUMO = -0.474088416386501  gap/eV = 11.07697
+cycle= 4 E= -1937.41130770127  delta_E= -7.37e-05  |g|= 0.00125  |ddm|= 0.0413
+  HOMO = -0.880576367153302  LUMO = -0.473725943120278  gap/eV = 11.07096
+cycle= 5 E= -1937.41130804722  delta_E= -3.46e-07  |g|= 9.66e-05  |ddm|= 0.00187
+  HOMO = -0.880562415531473  LUMO = -0.473703105485397  gap/eV = 11.07121
+cycle= 6 E= -1937.41130805096  delta_E= -3.74e-09  |g|= 9.48e-06  |ddm|= 0.000289
+  HOMO = -0.880559377203407  LUMO = -0.473701372349561  gap/eV = 11.07117
+cycle= 7 E= -1937.41130805097  delta_E= -8.64e-12  |g|= 2.56e-07  |ddm|= 8.6e-06
+  HOMO = -0.880559420165727  LUMO = -0.473701368030594  gap/eV = 11.07117
+cycle= 8 E= -1937.41130805097  delta_E= -1.36e-12  |g|= 5.16e-09  |ddm|= 5.41e-07
+  HOMO = -0.880559419558916  LUMO = -0.473701368832831  gap/eV = 11.07117
+cycle= 9 E= -1937.41130805097  delta_E= -9.09e-13  |g|= 2.45e-09  |ddm|= 1.81e-08
+  HOMO = -0.880559418724511  LUMO = -0.473701369326022  gap/eV = 11.07117
+Extra cycle  E= -1937.41130805097  delta_E= 1.36e-12  |g|= 4.59e-10  |ddm|= 1.48e-08
+converged SCF energy = -1937.41130805097
+
+ROHF reference detected in ADC
+
+Semicanonicalizing the orbitals...
+
+******** <class 'pyscf.adc.uadc.UADC'> ********
+max_memory 4000 MB (current use 191 MB)
+******** ADC Orbital Information ********
+Number of Frozen Occupied Alpha Orbitals: 0
+Number of Frozen Occupied Beta Orbitals: 0
+Number of Frozen Virtual Alpha Orbitals: 0
+Number of Frozen Virtual Beta Orbitals: 0
+Number of Active Occupied Alpha Orbitals: 15
+Number of Active Occupied Beta Orbitals: 14
+Number of Active Virtual Alpha Orbitals: 33
+Number of Active Virtual Beta Orbitals: 34
+*****************************************
+Reference correlation energy (doubles): -0.27490173
+Reference correlation energy (singles): -0.00028098
+MP2 correlation energy of reference state (a.u.) = -0.27518271
+
+******** <class 'pyscf.adc.uadc_ea.UADCEA'> ********
+max_space = 200
+max_cycle = 50
+conv_tol = 1e-12
+tol_residual = 1e-06
+max_memory 4000 MB (current use 375 MB)
+
+WARN: EA/IP-ADC with the ROHF reference do not incorporate the occ-vir Fock matrix elements...
+
+
+*************************************************************
+                   ADC calculation summary
+*************************************************************
+adc(2)-x root 0  |  Energy (Eh) =  -0.7360590166  |  Energy (eV) = -20.02918603  |  Spec. factor = 0.94122697  |  conv = True
+adc(2)-x root 1  |  Energy (Eh) =  -0.5258779691  |  Energy (eV) = -14.30986842  |  Spec. factor = 0.98249653  |  conv = True
+adc(2)-x root 2  |  Energy (Eh) =  -0.5258779691  |  Energy (eV) = -14.30986842  |  Spec. factor = 0.98249653  |  conv = True
+adc(2)-x root 3  |  Energy (Eh) =  -0.5258779691  |  Energy (eV) = -14.30986842  |  Spec. factor = 0.98249653  |  conv = True
+adc(2)-x root 4  |  Energy (Eh) =  -0.5249002391  |  Energy (eV) = -14.28326303  |  Spec. factor = 0.51044250  |  conv = True
+adc(2)-x root 5  |  Energy (Eh) =  -0.5249002391  |  Energy (eV) = -14.28326303  |  Spec. factor = 0.51044250  |  conv = True
+adc(2)-x root 6  |  Energy (Eh) =  -0.5249002391  |  Energy (eV) = -14.28326303  |  Spec. factor = 0.51044250  |  conv = True
+
+
+------------------------------------------------------------------------------
+
+            PRISM: Open-Source implementation of ab initio methods
+                    for excited states and spectroscopy
+
+                               Version 0.9
+
+                   Copyright (C) 2026 Prism Developers
+                   Contributors: Nicholas Yiching Chiang
+                                 Carlos E. V. de Moura
+                                 Nishshanka M. Lakshan
+                                 Rajat S. Majumder
+                                 Ilia M. Mazin
+                                 Donna H. Odhiambo
+                                 Bryce Pickett
+                                 James D. Serna
+                                 Alexander Yu. Sokolov
+
+            Unless required by applicable law or agreed to in
+            writing, software distributed under the GNU General
+            Public License v3.0 and is distributed on an "AS IS"
+            BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+            either express or implied.
+
+            See the License for the specific language governing
+            permissions and limitations.
+
+            Available at https://github.com/sokolov-group/prism
+
+------------------------------------------------------------------------------
+
+Importing Pyscf objects...
+
+Collecting reference wavefunction information...
+Reference wavefunction: scf-RHF
+
+
+Importing SR-ADC from PYSCF...
+Importing uadc_ea...
+
+Importing prism.load.SRADC...
+Collecting RDM1s and Spin quantum number...
+Employing collect_sf_general
+
+*****collect_sf_general*****
+Transforming rdm_bb in mo_a basis
+Use P to find S quantum number
+P_thresh=1e-06
+S_ref_old=
+[1. 1. 1. 1. 1. 1. 1.]
+
+
+Initializing SF_OBJECT...
+
+ms_ref is None. Obtaining ms_ref from rdm_aabb_ref...
+
+*****rotate_rdm1s_to_ms*****
+degeneracy_atol=1e-05
+deg_list=[1, 3, 3]
+S_ref is diagonal
+Energy is same after rotation
+
+*****get_sf_ref*****
+Ms is diagonal
+User define ms_ref
+ms_ref=1
+even electrons...
+roots_old=7
+roots_ref=3
+S_ref=[1.0, 1.0, 1.0]
+ms_ref=1
+E_ref=[-0.5258779691052123, -0.525877969102165, -0.5258779690955472]
+Performing state-interaction spin–orbit coupling calculation within spin-free framework...
+Calculating Wigner 1-RDM...
+> CPU time for total bp calculation      9.40 sec, wall time      4.87 sec
+
+Summary of state-interaction BP calculation
+Note that S is expected values. ms is is determined from the maximum-weight state.
+-------------------------------------------------------------------------------------------------------------------------- 
+  State    S    ms(weight)          E(total)           E(eV)          dE(eV)      dE(nm)       dE(cm-1)        Osc Str.
+-------------------------------------------------------------------------------------------------------------------------- 
+    1     1.0    0.0(0.31)       -0.529429244149   -14.40650365       0.0000                      0.0000               
+    2     1.0    0.0(0.46)       -0.527653606628   -14.35818609       0.0483   25660.2781       389.7074      0.00000000
+    3     1.0    1.0(0.25)       -0.527653606625   -14.35818609       0.0483   25660.2780       389.7074      0.00000000
+    4     1.0    0.0(0.46)       -0.527653606623   -14.35818609       0.0483   25660.2780       389.7074      0.00000000
+    5     1.0    0.0(0.38)       -0.524102331580   -14.26155098       0.1450    8553.4260      1169.1222      0.00000000
+    6     1.0    0.0(0.46)       -0.524102331580   -14.26155098       0.1450    8553.4260      1169.1222      0.00000000
+    7     1.0   -1.0(0.25)       -0.524102331576   -14.26155098       0.1450    8553.4260      1169.1222      0.00000000
+    8     1.0    0.0(0.46)       -0.524102331575   -14.26155098       0.1450    8553.4260      1169.1222      0.00000000
+    9     1.0   -1.0(0.32)       -0.524102331574   -14.26155098       0.1450    8553.4260      1169.1222      0.00000000
+-------------------------------------------------------------------------------------------------------------------------- 
