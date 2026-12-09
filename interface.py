@@ -128,6 +128,10 @@ class PYSCF:
         from pyscf.tools import molden
         self.molden = molden
 
+        # Cube helper
+        from pyscf.tools import cubegen
+        self.cubegen = cubegen
+
         # Einsum Backend
         if backend not in ("opt_einsum", "pytblis", "numpy", None):
             msg = (f"Requested einsum backend '{backend}' is unknown. "

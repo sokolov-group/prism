@@ -219,18 +219,18 @@ def analyze(nevpt, weight_cutoff=0.01):
             for state_id, trdm_state in enumerate(trdm, start=1):
                 trans_prop.compute_ntos(nevpt.interface, trdm_state, initial_state=1, target_state=state_id+1)
 
+    if nevpt.method_type == "qd":
+        from prism.nevpt import qd_nevpt
+        qd_nevpt.analyze_eigenvectors(nevpt, weight_cutoff=weight_cutoff)
+    
+    # For attachment and detachment densities
     if nevpt.ad_density:
         if n_micro_states == 1:
             nevpt.log.warn('Only one state provided for Atachment-Detachment analysis.')
         else:
             # GS -> ES only
-            trdm = nevpt.make_rdm1()
+            rdm = nevpt.make_rdm1(rdm_type="ss")
             nevpt.log.info("\n ** Attachment and Detachment density analyssis (cutoff > 0.1) **\n")
-            for state in range(1, trdm.shape[0]):
-                trans_prop.compute_ad_density(nevpt.interface, trdm, state, cube_grid=nevpt.ad_cube_grid)
-
-    if nevpt.method_type == "qd":
-        from prism.nevpt import qd_nevpt
-        qd_nevpt.analyze_eigenvectors(nevpt, weight_cutoff=weight_cutoff)
-            
+            for state in range(1, rdm.shape[0]):
+                trans_prop.compute_ad_density(nevpt.interface, rdm, state, cube_grid=nevpt.ad_cube_grid, ad_density_cube=nevpt.ad_density_cube)
     

@@ -292,7 +292,7 @@ def compute_exciton_analysis(interface, trdm, initial_state=1, target_state=2, o
     return exciton
 
 
-def compute_ad_density(interface, trdm, state, cube_grid):
+def compute_ad_density(interface, rdm, state, cube_grid, ad_density_cube=False):
     '''
     Computes attachement and detachment densities between two given states
     given an interface object (source of MO coefficients
@@ -300,10 +300,10 @@ def compute_ad_density(interface, trdm, state, cube_grid):
     '''
 
     # Initial density
-    p1 = trdm[0,0].real
+    p1 = rdm[0].real
 
     # Excited state densities
-    p2 = trdm[state, state].real
+    p2 = rdm[state].real
     delta = p2 - p1
 
     # Diagonalize the density matrix
@@ -313,33 +313,48 @@ def compute_ad_density(interface, trdm, state, cube_grid):
     de_occ = -1 * np.minimum(occ, 0.0)
     at_occ = np.maximum(occ, 0.0)
 
+    # Transform all attachment and detachment contibution
+    # back to its original basis
+    de_density = U @ np.diag(de_occ) @ U.conj().T
+    at_density = U @ np.diag(at_occ) @ U.conj().T
+
+    # Reconstruct the original density difference
+    delta_rec = at_density - de_density
+
+    # Transform attachment and detachment densities to the AO basis
+    de_plot = interface.mo @ de_density @ interface.mo.conj().T
+    at_plot = interface.mo @ at_density @ interface.mo.conj().T
+
     interface.log.info(f"  State {0} -> State {state}:")
     interface.log.info("     Detachment eigenvalues : " + " ".join(f"{x:.4f}" for x in de_occ if x > 0.1))
     interface.log.info("     Attachment eigenvalues : " + " ".join(f"{x:.4f}" for x in at_occ if x > 0.1))
-    interface.log.info("     P2 - P1 eigenvalues    : " + " ".join(f"{x:.4f}" for x in occ if np.abs(x) > 10e-8) + "\n")
+    interface.log.info("     Density difference eigenvalues    : " + " ".join(f"{x:.4f}" for x in occ if np.abs(x) > 10e-8) + "\n")
 
-    # Visualization: Keep only dominant eigenvalue contributions
-    de_plot_occ = np.zeros_like(de_occ)
-    at_plot_occ = np.zeros_like(at_occ)
-
-    de_plot_occ[np.argmax(de_occ)] = np.max(de_occ)
-    at_plot_occ[np.argmax(at_occ)] = np.max(at_occ)
-
-    de_plot_density = U @ np.diag(de_plot_occ) @ U.conj().T
-    at_plot_density = U @ np.diag(at_plot_occ) @ U.conj().T
-
-    de_plot = interface.mo @ de_plot_density @ interface.mo.conj().T
-    at_plot = interface.mo @ at_plot_density @ interface.mo.conj().T
+    # Verify reconstruction of the original density difference
+    if np.allclose(delta, delta_rec):
+        interface.log.info(f"    Density difference (Delta = A - D) successfully reconstructed for State {0} -> State {state}.\n")
+    else:
+        interface.log.info(f"     Density difference reconstruction failed.\n")
 
     # Save to cube
-    import os
-    from pyscf.tools import cubegen
-    nx, ny, nz = cube_grid
-    plot_dir = "ad_density.plot"
-    os.makedirs(plot_dir, exist_ok=True)
-    dename = os.path.join(plot_dir, f"detach_S0_S{state}.cube")
-    atname = os.path.join(plot_dir, f"attach_S0_S{state}.cube")
-    cubegen.density(interface.mol, dename, de_plot, nx, ny, nz)
-    cubegen.density(interface.mol, atname, at_plot, nx, ny, nz)
+    if ad_density_cube:
+        
+        nx, ny, nz = cube_grid
+        
+        dename = f"detach_S0_S{state}.cube"
+        atname = f"attach_S0_S{state}.cube"
 
-    return
+        interface.cubegen.density(interface.mol, dename, de_plot, nx, ny, nz)
+        interface.cubegen.density(interface.mol, atname, at_plot, nx, ny, nz)
+
+    return de_density, at_density
+
+
+
+
+
+
+
+
+
+
