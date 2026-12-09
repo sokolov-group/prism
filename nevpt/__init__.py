@@ -91,6 +91,9 @@ class NEVPT:
         self.spin_mult = self.ref_wfn_spin_mult   # Spin multiplicities
         self.properties = {}                      # Dictionary to store computed properties
         self.compute_ntos = False                 # Option for NTO computation
+        self.ad_density = False                   # Option for attachment-detachment densities
+        self.ad_density_cube = False              # Option for attachment-detachment cube density generation
+        self.ad_cube_grid = (160, 160, 1000)      # Default grid points for attachment-detachment densities
 
         # Integrals
         self.mo_energy = lambda:None
