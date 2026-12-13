@@ -42,12 +42,12 @@ general_sf.soc = "BP"
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],    9.1492335569 , 5)
-        self.assertAlmostEqual(E[1],    9.1492335569 , 5)
-        self.assertAlmostEqual(E[2],    9.1492335569 , 5)
-        self.assertAlmostEqual(E[3],    9.1492335569 , 5)
-        self.assertAlmostEqual(E[4],    9.1492335569 , 5)
-        self.assertAlmostEqual(E[5],    9.1492335569 , 5)
+        self.assertAlmostEqual(E[0],   9.1492335569 , 5)
+        self.assertAlmostEqual(E[1],   9.1492335569 , 5)
+        self.assertAlmostEqual(E[2],   9.1492335569 , 5)
+        self.assertAlmostEqual(E[3],   9.1492335569 , 5)
+        self.assertAlmostEqual(E[4],   9.1492335569 , 5)
+        self.assertAlmostEqual(E[5],   9.1492335569 , 5)
 
 
 
@@ -57,12 +57,12 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],     9.124306293217   , 5)
-        self.assertAlmostEqual(en_soc[1],     9.124306293217   , 5)
-        self.assertAlmostEqual(en_soc[2],     9.124306293225   , 5)
-        self.assertAlmostEqual(en_soc[3],     9.124306293225   , 5)
-        self.assertAlmostEqual(en_soc[4],     9.199088084278   , 5)
-        self.assertAlmostEqual(en_soc[5],     9.199088084278   , 5)
+        self.assertAlmostEqual(en_soc[0],     9.123195577377   , 5)
+        self.assertAlmostEqual(en_soc[1],     9.123195577377   , 5)
+        self.assertAlmostEqual(en_soc[2],     9.123195577383   , 5)
+        self.assertAlmostEqual(en_soc[3],     9.123195577383   , 5)
+        self.assertAlmostEqual(en_soc[4],     9.201309515946   , 5)
+        self.assertAlmostEqual(en_soc[5],     9.201309515946   , 5)
 
 
 

@@ -49,8 +49,8 @@ general_sf.gtensor=True
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],  0.1046221744 , 5)
-        self.assertAlmostEqual(E[1],  0.1046221744 , 5)
+        self.assertAlmostEqual(E[0],   0.1046221589 , 5)
+        self.assertAlmostEqual(E[1],   0.1046221589 , 5)
 
 
 
@@ -60,20 +60,20 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],    -1792.071075467361, 5)
-        self.assertAlmostEqual(en_soc[1],    -1792.071075467360, 5)
-        self.assertAlmostEqual(en_soc[2],    -1791.967210948655, 5)
-        self.assertAlmostEqual(en_soc[3],    -1791.967210948654, 5)
-        self.assertAlmostEqual(en_soc[4],    -1791.965675030792, 5)
-        self.assertAlmostEqual(en_soc[5],    -1791.965675030791, 5)
+        self.assertAlmostEqual(en_soc[0], -1792.071075472776, 5)
+        self.assertAlmostEqual(en_soc[1], -1792.071075472776, 5)
+        self.assertAlmostEqual(en_soc[2], -1791.967168595431, 5)
+        self.assertAlmostEqual(en_soc[3], -1791.967168595430, 5)
+        self.assertAlmostEqual(en_soc[4], -1791.965717434269, 5)
+        self.assertAlmostEqual(en_soc[5], -1791.965717434268, 5)
 
 
 
         g_factor_all = general_sf.properties_soc["g-factors"]
         g_factor = g_factor_all[0]
-        self.assertAlmostEqual(g_factor[0], 1.982725, 5)
-        self.assertAlmostEqual(g_factor[1], 1.982725, 5)
-        self.assertAlmostEqual(g_factor[2], 2.002186, 5)
+        self.assertAlmostEqual(g_factor[0], 1.982733, 5)
+        self.assertAlmostEqual(g_factor[1], 1.982733, 5)
+        self.assertAlmostEqual(g_factor[2], 2.002187, 5)
 
 
         

@@ -95,27 +95,27 @@ def collect_sf(sradc_prism):
             rdm_aa[i+1,0] = rdm1_a.T
             rdm_bb[i+1,0] = rdm1_b.T
         for i in range(n_state-1):
-            for j in range(n_state-1):
-                rdm1_a, rdm1_b = sradc_prism.make_rdm1_eigenvectors(sradc_prism.adc,U[:,i], U[:,j])
-                rdm_aa[i+1,j+1] = rdm1_a    
+            rdm1_a, rdm1_b = sradc_prism.make_rdm1_symm_eigenvectors(sradc_prism.adc, U[:,i], U[:,i])
+            rdm_aa[i+1,i+1] = rdm1_a
+            rdm_bb[i+1,i+1] = rdm1_b
+            for j in range(i+1, n_state-1):
+                rdm1_a, rdm1_b = sradc_prism.make_rdm1_eigenvectors(sradc_prism.adc, U[:,i], U[:,j])
+                rdm_aa[i+1,j+1] = rdm1_a
                 rdm_bb[i+1,j+1] = rdm1_b
+                rdm_aa[j+1,i+1] = rdm1_a.T
+                rdm_bb[j+1,i+1] = rdm1_b.T
 
     else:
         for i in range(n_state):
-            for j in range(n_state):
-                if sradc_prism.ncvs:
-                    rdm1_a, rdm1_b = sradc_prism.make_rdm1_eigenvectors(sradc_prism.adc,U[:,i], U[:,j])
-                else:
-                    if sradc_prism.method_type == "ea" :
-                        rdm1_a, rdm1_b = sradc_prism.make_rdm1_eigenvectors(sradc_prism.adc,U[:,i], U[:,j])
-                    elif sradc_prism.method_type == "ee" :
-                        rdm1_a, rdm1_b = sradc_prism.make_rdm1_eigenvectors(sradc_prism.adc,U[:,i], U[:,j])
-                    elif sradc_prism.method_type == 'ip':
-                        #flip make_rdm
-                        rdm1_a, rdm1_b = sradc_prism.make_rdm1_eigenvectors(sradc_prism.adc,U[:,j], U[:,i])
-            
-                rdm_aa[i,j] = rdm1_a    
+            rdm1_a, rdm1_b = sradc_prism.make_rdm1_symm_eigenvectors(sradc_prism.adc, U[:,i], U[:,i])
+            rdm_aa[i,i] = rdm1_a
+            rdm_bb[i,i] = rdm1_b
+            for j in range(i+1, n_state):
+                rdm1_a, rdm1_b = sradc_prism.make_rdm1_eigenvectors(sradc_prism.adc, U[:,i], U[:,j])
+                rdm_aa[i,j] = rdm1_a
                 rdm_bb[i,j] = rdm1_b
+                rdm_aa[j,i] = rdm1_a.T
+                rdm_bb[j,i] = rdm1_b.T
 
     # Transform rdm_bb in mo_a basis
     sradc_prism.log.info("Transforming rdm_bb in mo_a basis")

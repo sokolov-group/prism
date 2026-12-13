@@ -59,22 +59,22 @@ class KnownValues(unittest.TestCase):
 
         en_soc, osc_str_soc = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],  -0.292007753151, 5)
-        self.assertAlmostEqual(en_soc[1],  -0.292007753151, 5)
-        self.assertAlmostEqual(en_soc[2],  -0.181405726040, 5)
-        self.assertAlmostEqual(en_soc[3],  -0.181405726040, 5)
-        self.assertAlmostEqual(en_soc[4],  -0.179923801602, 5)
-        self.assertAlmostEqual(en_soc[5],  -0.179923801602, 5)
-        self.assertAlmostEqual(en_soc[6],  -0.116555935123, 5)
-        self.assertAlmostEqual(en_soc[7],  -0.116555935123, 5)
-        self.assertAlmostEqual(en_soc[8],  -0.046502572170, 5)
-        self.assertAlmostEqual(en_soc[9],  -0.046502572170, 5)
+        self.assertAlmostEqual(en_soc[0],    -0.292007274589, 5)
+        self.assertAlmostEqual(en_soc[1],    -0.292007274589, 5)
+        self.assertAlmostEqual(en_soc[2],    -0.181377981653, 5)
+        self.assertAlmostEqual(en_soc[3],    -0.181377981653, 5)
+        self.assertAlmostEqual(en_soc[4],    -0.179951887838, 5)
+        self.assertAlmostEqual(en_soc[5],    -0.179951887838, 5)
+        self.assertAlmostEqual(en_soc[6],    -0.116556088871, 5)
+        self.assertAlmostEqual(en_soc[7],    -0.116556088871, 5)
+        self.assertAlmostEqual(en_soc[8],    -0.046502555187, 5)
+        self.assertAlmostEqual(en_soc[9],    -0.046502555187, 5)
 
         g_factor_all = general_sf.properties_soc["g-factors"]
         g_factor = g_factor_all[0]
-        self.assertAlmostEqual(g_factor[0], 1.985652, 5)
-        self.assertAlmostEqual(g_factor[1], 1.985652, 5)
-        self.assertAlmostEqual(g_factor[2], 2.002198, 5)
+        self.assertAlmostEqual(g_factor[0], 1.984892, 5)
+        self.assertAlmostEqual(g_factor[1], 1.984892, 5)
+        self.assertAlmostEqual(g_factor[2], 2.002207, 5)
 
 
         

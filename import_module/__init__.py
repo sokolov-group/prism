@@ -47,6 +47,7 @@ class SRADC:
 
         # Load adc function from interface...
         self.make_rdm1_eigenvectors = self.interface.make_rdm1_eigenvectors
+        self.make_rdm1_symm_eigenvectors = self.interface.make_rdm1_symm_eigenvectors
         self.get_spin_square = self.interface.get_spin_square
 
 

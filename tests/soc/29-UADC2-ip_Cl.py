@@ -62,18 +62,18 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],    0.104604360853   , 5)
-        self.assertAlmostEqual(en_soc[1],    0.104604360853   , 5)
-        self.assertAlmostEqual(en_soc[2],    0.104604756033   , 5)
-        self.assertAlmostEqual(en_soc[3],    0.104604756033   , 5)
-        self.assertAlmostEqual(en_soc[4],    0.107894906036   , 5)
-        self.assertAlmostEqual(en_soc[5],    0.107894906036   , 5)
-        self.assertAlmostEqual(en_soc[6],    0.569626526560   , 5)
-        self.assertAlmostEqual(en_soc[7],    0.569626526560   , 5)
-        self.assertAlmostEqual(en_soc[8],    1.035763307532   , 5)
-        self.assertAlmostEqual(en_soc[9],    1.035763307532   , 5)
-        self.assertAlmostEqual(en_soc[10],   1.036584663219   , 5)
-        self.assertAlmostEqual(en_soc[11],   1.036584663219   , 5)
+        self.assertAlmostEqual(en_soc[0],     0.104317654441   , 5)
+        self.assertAlmostEqual(en_soc[1],     0.104317654441   , 5)
+        self.assertAlmostEqual(en_soc[2],     0.104317990741   , 5)
+        self.assertAlmostEqual(en_soc[3],     0.104317990741   , 5)
+        self.assertAlmostEqual(en_soc[4],     0.108467722377   , 5)
+        self.assertAlmostEqual(en_soc[5],     0.108467722377   , 5)
+        self.assertAlmostEqual(en_soc[6],     0.569626526570   , 5)
+        self.assertAlmostEqual(en_soc[7],     0.569626526570   , 5)
+        self.assertAlmostEqual(en_soc[8],     1.035229912282   , 5)
+        self.assertAlmostEqual(en_soc[9],     1.035229912282   , 5)
+        self.assertAlmostEqual(en_soc[10],     1.037118713873   , 5)
+        self.assertAlmostEqual(en_soc[11],     1.037118713873   , 5)
 
 
 
