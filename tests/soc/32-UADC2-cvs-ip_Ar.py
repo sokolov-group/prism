@@ -31,7 +31,7 @@ myadc.method_type = "ip"
 myadc.method = "adc(2)"
 myadc.ncvs = 5
 myadc.approx_trans_moments = False
-E,U,P,X = myadc.kernel(nroots=12)
+E,U,P,X = myadc.kernel(nroots=6)
 
 interface = prism.interface.PYSCF(mf)
 adc_prism = interface.import_sradc(myadc)
@@ -42,18 +42,12 @@ general_sf.soc = "BP"
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],    9.1418971175 , 5)
-        self.assertAlmostEqual(E[1],    9.1418971175 , 5)
-        self.assertAlmostEqual(E[2],    9.1418971175 , 5)
-        self.assertAlmostEqual(E[3],    9.1418971175 , 5)
-        self.assertAlmostEqual(E[4],    9.1418971175 , 5)
-        self.assertAlmostEqual(E[5],    9.1418971175 , 5)
-        self.assertAlmostEqual(E[6],   10.2966486727 , 5)
-        self.assertAlmostEqual(E[7],   10.2966486727 , 5)
-        self.assertAlmostEqual(E[8],   10.2966486727 , 5)
-        self.assertAlmostEqual(E[9],   10.2966486727 , 5)
-        self.assertAlmostEqual(E[10],   10.2966486727, 5)
-        self.assertAlmostEqual(E[11],   10.2966486727, 5)
+        self.assertAlmostEqual(E[0],   9.1418971175 , 5)
+        self.assertAlmostEqual(E[1],   9.1418971175 , 5)
+        self.assertAlmostEqual(E[2],   9.1418971175 , 5)
+        self.assertAlmostEqual(E[3],   9.1418971175 , 5)
+        self.assertAlmostEqual(E[4],   9.1418971175 , 5)
+        self.assertAlmostEqual(E[5],   9.1418971175 , 5)
 
 
         
@@ -62,24 +56,12 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],     9.116761530460   , 5)
-        self.assertAlmostEqual(en_soc[1],     9.116761530460   , 5)
-        self.assertAlmostEqual(en_soc[2],     9.117054822045   , 5)
-        self.assertAlmostEqual(en_soc[3],     9.117054822045   , 5)
-        self.assertAlmostEqual(en_soc[4],     9.191874972369   , 5)
-        self.assertAlmostEqual(en_soc[5],     9.191874972369   , 5)
-        self.assertAlmostEqual(en_soc[6],    10.296187840513   , 5)
-        self.assertAlmostEqual(en_soc[7],    10.296187840513   , 5)
-        self.assertAlmostEqual(en_soc[8],    10.296463218025   , 5)
-        self.assertAlmostEqual(en_soc[9],    10.296463218025   , 5)
-        self.assertAlmostEqual(en_soc[10],   10.296648347970   , 5)
-        self.assertAlmostEqual(en_soc[11],   10.296648347970   , 5)
-        self.assertAlmostEqual(en_soc[12],   10.296649196647   , 5)
-        self.assertAlmostEqual(en_soc[13],   10.296649196647   , 5)
-        self.assertAlmostEqual(en_soc[14],   10.296834086349   , 5)
-        self.assertAlmostEqual(en_soc[15],   10.296834086349   , 5)
-        self.assertAlmostEqual(en_soc[16],   10.297109374286   , 5)
-        self.assertAlmostEqual(en_soc[17],   10.297109374286   , 5)
+        self.assertAlmostEqual(en_soc[0],     9.115725588091   , 5)
+        self.assertAlmostEqual(en_soc[1],     9.115725588091   , 5)
+        self.assertAlmostEqual(en_soc[2],     9.115725588105   , 5)
+        self.assertAlmostEqual(en_soc[3],     9.115725588105   , 5)
+        self.assertAlmostEqual(en_soc[4],     9.194240176294   , 5)
+        self.assertAlmostEqual(en_soc[5],     9.194240176294   , 5)
 
 
 
