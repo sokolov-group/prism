@@ -44,7 +44,6 @@ def collect_sf(sradc_prism):
         # Include reference state 
         if sradc_prism.add_ref_ee is True:            
             ss_ref =  sradc_prism.adc.get_ref_spin_square()  # ss_ref is S(S+1), s_ref = 2S+1
-            print("ss_ref=",ss_ref)
             S_old_ref = (-1 + ( 1 + 4*ss_ref)**(1/2) ) /2
             S_old_total = np.insert(S_old_total, 0, S_old_ref)
 
