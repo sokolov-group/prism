@@ -1,12 +1,11 @@
-#INFO: **** input file is /home/chiang.272/prism/tests/soc/30-ROADC-ea_Ga.py ****
+#INFO: **** input file is /home/chiang.272/prism/tests/adc_new/38-ROADC2-ea_Ga.py ****
 import unittest
 import numpy as np
 import math
 import pyscf.gto
 from pyscf import adc
 from pyscf import scf
-from pyscf.adc import uadc_ea
-import prism.interface_soc
+import prism.interface
 
 
 
@@ -29,92 +28,74 @@ mf.kernel()
 
 myadc = adc.ADC(mf)
 myadc.method_type = "ea"
+myadc.method = "adc(2)"
 myadc.conv_tol = 1e-12
 myadc.tol_residual = 1e-6
+myadc.compute_spin_square = True
+myadc.approx_trans_moments = False
 E,U,P,X = myadc.kernel(nroots=7)
 
-interface = prism.interface_soc.PYSCF_ADC(mf,myadc,E,U,P,X)
-interface.soc = "bp"
-interface.verbose = 5
-interface.ms_ref_select = 1
-en_soc, properties = interface.kernel()
+interface = prism.interface.PYSCF(mf)
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.init_soc()
+general_sf.soc = "bp"
+general_sf.ms_ref_select = 1
 
-
-exit()
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],  0.1083915661 , 5)
-        self.assertAlmostEqual(E[1],  0.1083915661 , 5)
-        self.assertAlmostEqual(E[2],  0.1742387987 , 5)
-        self.assertAlmostEqual(E[3],  0.2260147521 , 5)
-        self.assertAlmostEqual(E[4],  0.2260147522 , 5)
-        self.assertAlmostEqual(E[5],  0.2338904159 , 5)
-        self.assertAlmostEqual(E[6],  0.2502417323 , 5)
-        self.assertAlmostEqual(E[7],  0.2502417324 , 5)
-        self.assertAlmostEqual(E[8],  0.2672107529 , 5)
-        self.assertAlmostEqual(E[9],  0.2728717249 , 5)
+        self.assertAlmostEqual(E[0],  -0.7281374439 , 5)
+        self.assertAlmostEqual(E[1],  -0.5231488176 , 5)
+        self.assertAlmostEqual(E[2],  -0.5231488176 , 5)
+        self.assertAlmostEqual(E[3],  -0.5231488176 , 5)
+        self.assertAlmostEqual(E[4],  -0.4793579296 , 5)
+        self.assertAlmostEqual(E[5],  -0.4793579296 , 5)
+        self.assertAlmostEqual(E[6],  -0.4793579296 , 5)
+
 
 
         
 
     def test_prism(self):
 
-        en_soc, properties = interface.kernel()
+        en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],    -1792.198980907531, 5)
-        self.assertAlmostEqual(en_soc[1],    -1792.198980907530, 5)
-        self.assertAlmostEqual(en_soc[2],    -1792.091243224217, 5)
-        self.assertAlmostEqual(en_soc[3],    -1792.091243224217, 5)
-        self.assertAlmostEqual(en_soc[4],    -1792.089912687065, 5)
-        self.assertAlmostEqual(en_soc[5],    -1792.089912687064, 5)
-        self.assertAlmostEqual(en_soc[6],    -1792.024806575700, 5)
-        self.assertAlmostEqual(en_soc[7],    -1792.024806575700, 5)
-        self.assertAlmostEqual(en_soc[8],    -1791.973157994226, 5)
-        self.assertAlmostEqual(en_soc[9],    -1791.973157994224, 5)
-        self.assertAlmostEqual(en_soc[10],   -1791.973028000745, 5)
-        self.assertAlmostEqual(en_soc[11],   -1791.973028000743, 5)
-        self.assertAlmostEqual(en_soc[12],   -1791.972892648649, 5)
-        self.assertAlmostEqual(en_soc[13],   -1791.972892648649, 5)
-        self.assertAlmostEqual(en_soc[14],   -1791.972752674596, 5)
-        self.assertAlmostEqual(en_soc[15],   -1791.972752674596, 5)
-        self.assertAlmostEqual(en_soc[16],   -1791.965337747333, 5)
-        self.assertAlmostEqual(en_soc[17],   -1791.965337747332, 5)
-        self.assertAlmostEqual(en_soc[18],   -1791.950948342774, 5)
-        self.assertAlmostEqual(en_soc[19],   -1791.950948342772, 5)
-        self.assertAlmostEqual(en_soc[20],   -1791.946602004077, 5)
-        self.assertAlmostEqual(en_soc[21],   -1791.946602004076, 5)
-        self.assertAlmostEqual(en_soc[22],   -1791.931375097001, 5)
-        self.assertAlmostEqual(en_soc[23],   -1791.931375097000, 5)
-        self.assertAlmostEqual(en_soc[24],   -1791.926058610667, 5)
-        self.assertAlmostEqual(en_soc[25],   -1791.926058610667, 5)
+        self.assertAlmostEqual(en_soc[0],    -0.527039129662 , 5)
+        self.assertAlmostEqual(en_soc[1],    -0.525093973636 , 5)
+        self.assertAlmostEqual(en_soc[2],    -0.525093973632 , 5)
+        self.assertAlmostEqual(en_soc[3],    -0.525093973632 , 5)
+        self.assertAlmostEqual(en_soc[4],    -0.521203661578 , 5)
+        self.assertAlmostEqual(en_soc[5],    -0.521203661578 , 5)
+        self.assertAlmostEqual(en_soc[6],    -0.521203661574 , 5)
+        self.assertAlmostEqual(en_soc[7],    -0.521203661573 , 5)
+        self.assertAlmostEqual(en_soc[8],    -0.521203661572 , 5)
 
 
-        g_factor_all = interface.properties["g-factors"]
-        g_factor = g_factor_all[0]
-        self.assertAlmostEqual(g_factor[0], 1.985173, 5)
-        self.assertAlmostEqual(g_factor[1], 1.986004, 5)
-        self.assertAlmostEqual(g_factor[2], 2.002212, 5)
+
+
 
 
         
 
 
 if __name__ == "__main__":
-    print("ADC-ee test")
+    print("ROADC-ea test")
     unittest.main()
 #INFO: ******************** input file end ********************
 
 
-System: uname_result(system='Linux', node='asccbc-nc206140.asc.ohio-state.edu', release='4.18.0-553.159.1.el8_10.x86_64', version='#1 SMP Mon Aug 31 12:19:33 EDT 2026', machine='x86_64')  Threads 24
+System: uname_result(system='Linux', node='asccbc-nc206140.asc.ohio-state.edu', release='4.18.0-553.184.1.el8_10.x86_64', version='#1 SMP Wed Nov 4 00:21:12 EST 2026', machine='x86_64')  Threads 24
 Python 3.9.25 (main, Nov  3 2025, 22:33:05) 
 [GCC 11.2.0]
 numpy 2.0.1  scipy 1.13.1  h5py 3.14.0
-Date: Thu Oct 15 14:11:21 2026
-PySCF version 2.12.1
-PySCF path  /home/chiang.272/miniconda3/envs/pyscf_2_12/lib/python3.9/site-packages/pyscf
+Date: Tue Dec 15 15:30:41 2026
+PySCF version 2.15.0
+PySCF path  /home/chiang.272/pyscf
+GIT ORIG_HEAD c3b9dd5d1e55c53f638c02400210bde4cab8ba68
+GIT HEAD (branch master) c3b9dd5d1e55c53f638c02400210bde4cab8ba68
+PySCF extension path  /home/chiang.272/pyscf
 
-[ENV] PYSCF_EXT_PATH /home/chiang.272:/home/chiang.272/sqa_plus:/home/chiang.272/pyscf
+[ENV] PYSCF_EXT_PATH /home/chiang.272:/home/chiang.272/pyscf
 [CONFIG] conf_file None
 [INPUT] verbose = 4
 [INPUT] num. atoms = 1
@@ -132,7 +113,7 @@ number of NR pGTOs = 100
 number of NR cGTOs = 48
 basis = def2-tzvp
 ecp = {}
-CPU time:         3.22
+CPU time:         2.61
 
 
 ******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eROHF'> ********
@@ -149,8 +130,8 @@ SCF conv_tol_grad = None
 SCF max_cycles = 50
 direct_scf = True
 direct_scf_tol = 1e-13
-chkfile to save SCF result = /scratch/local/tmp3cr6uqxo
-max_memory 4000 MB (current use 131 MB)
+chkfile to save SCF result = /scratch/local/tmpwveca05b
+max_memory 4000 MB (current use 100 MB)
 num. doubly occ = 14  num. singly occ = 1
 
 
@@ -158,33 +139,33 @@ num. doubly occ = 14  num. singly occ = 1
 approx = 1e
 xuncontract = 1
 Set gradient conv threshold to 1e-06
-init E= -1937.68357893938
-  HOMO = -0.415233495211945  LUMO = 0.0144516967248734
-cycle= 1 E= -1937.38438623068  delta_E= 0.299  |g|= 0.243  |ddm|= 0.928
-  HOMO = -0.911562289045433  LUMO = -0.495597613673184
-cycle= 2 E= -1937.40845492307  delta_E= -0.0241  |g|= 0.202  |ddm|= 0.663
-  HOMO = -0.892685705284268  LUMO = -0.482810726304909
-cycle= 3 E= -1937.41123395705  delta_E= -0.00278  |g|= 0.0152  |ddm|= 0.0595
-  HOMO = -0.881159703439129  LUMO = -0.474088416385135
-cycle= 4 E= -1937.41130770149  delta_E= -7.37e-05  |g|= 0.00125  |ddm|= 0.0413
-  HOMO = -0.880576367117999  LUMO = -0.473725943118913
-cycle= 5 E= -1937.41130804744  delta_E= -3.46e-07  |g|= 9.66e-05  |ddm|= 0.00187
-  HOMO = -0.880562415496115  LUMO = -0.473703105484046
-cycle= 6 E= -1937.41130805118  delta_E= -3.74e-09  |g|= 9.48e-06  |ddm|= 0.000289
-  HOMO = -0.880559377168062  LUMO = -0.473701372348212
-cycle= 7 E= -1937.41130805119  delta_E= -1.02e-11  |g|= 2.56e-07  |ddm|= 8.6e-06
-  HOMO = -0.88055942013023  LUMO = -0.473701368029253
-cycle= 8 E= -1937.41130805119  delta_E=    0  |g|= 5.16e-09  |ddm|= 5.41e-07
-  HOMO = -0.880559418291266  LUMO = -0.473701369051383
-Extra cycle  E= -1937.41130805119  delta_E= -4.55e-13  |g|= 9.81e-10  |ddm|= 3.15e-08
-converged SCF energy = -1937.41130805119
+init E= -1937.6835789392
+  HOMO = -0.415233495245217  LUMO = 0.0144516967248179  gap/eV = 11.69233
+cycle= 1 E= -1937.38438623046  delta_E= 0.299  |g|= 0.243  |ddm|= 0.928
+  HOMO = -0.911562289082084  LUMO = -0.495597613675328  gap/eV = 11.31898
+cycle= 2 E= -1937.40845492285  delta_E= -0.0241  |g|= 0.202  |ddm|= 0.663
+  HOMO = -0.892685705320075  LUMO = -0.482810726306636  gap/eV = 11.15327
+cycle= 3 E= -1937.41123395683  delta_E= -0.00278  |g|= 0.0152  |ddm|= 0.0595
+  HOMO = -0.881159703474441  LUMO = -0.474088416386507  gap/eV = 11.07697
+cycle= 4 E= -1937.41130770127  delta_E= -7.37e-05  |g|= 0.00125  |ddm|= 0.0413
+  HOMO = -0.880576367153344  LUMO = -0.47372594312028  gap/eV = 11.07096
+cycle= 5 E= -1937.41130804722  delta_E= -3.46e-07  |g|= 9.66e-05  |ddm|= 0.00187
+  HOMO = -0.88056241553148  LUMO = -0.473703105485398  gap/eV = 11.07121
+cycle= 6 E= -1937.41130805096  delta_E= -3.74e-09  |g|= 9.48e-06  |ddm|= 0.000289
+  HOMO = -0.880559377203354  LUMO = -0.473701372349564  gap/eV = 11.07117
+cycle= 7 E= -1937.41130805097  delta_E= -8.64e-12  |g|= 2.56e-07  |ddm|= 8.6e-06
+  HOMO = -0.880559420165747  LUMO = -0.473701368030601  gap/eV = 11.07117
+cycle= 8 E= -1937.41130805097  delta_E=    0  |g|= 5.16e-09  |ddm|= 5.41e-07
+  HOMO = -0.880559418326527  LUMO = -0.473701369052697  gap/eV = 11.07117
+Extra cycle  E= -1937.41130805097  delta_E= 2.27e-13  |g|= 9.81e-10  |ddm|= 3.15e-08
+converged SCF energy = -1937.41130805097
 
 ROHF reference detected in ADC
 
 Semicanonicalizing the orbitals...
 
 ******** <class 'pyscf.adc.uadc.UADC'> ********
-max_memory 4000 MB (current use 210 MB)
+max_memory 4000 MB (current use 193 MB)
 ******** ADC Orbital Information ********
 Number of Frozen Occupied Alpha Orbitals: 0
 Number of Frozen Occupied Beta Orbitals: 0
@@ -204,86 +185,82 @@ max_space = 200
 max_cycle = 50
 conv_tol = 1e-12
 tol_residual = 1e-06
-max_memory 4000 MB (current use 378 MB)
-
-WARN: EA/IP-ADC with the ROHF reference do not incorporate the occ-vir Fock matrix elements...
-
+max_memory 4000 MB (current use 368 MB)
 
 *************************************************************
                    ADC calculation summary
 *************************************************************
-adc(2) root 0  |  Energy (Eh) =  -0.7286186401  |  Energy (eV) = -19.82672308  |  Spec. factor = 0.96172860  |  conv = True
-adc(2) root 1  |  Energy (Eh) =  -0.5228365288  |  Energy (eV) = -14.22710661  |  Spec. factor = 0.98928319  |  conv = True
-adc(2) root 2  |  Energy (Eh) =  -0.5228365287  |  Energy (eV) = -14.22710661  |  Spec. factor = 0.98928319  |  conv = True
-adc(2) root 3  |  Energy (Eh) =  -0.5228365287  |  Energy (eV) = -14.22710661  |  Spec. factor = 0.98928319  |  conv = True
-adc(2) root 4  |  Energy (Eh) =  -0.4796273507  |  Energy (eV) = -13.05132499  |  Spec. factor = 0.94286493  |  conv = True
-adc(2) root 5  |  Energy (Eh) =  -0.4796273507  |  Energy (eV) = -13.05132499  |  Spec. factor = 0.94286493  |  conv = True
-adc(2) root 6  |  Energy (Eh) =  -0.4796273507  |  Energy (eV) = -13.05132499  |  Spec. factor = 0.94286493  |  conv = True
+adc(2) root 0  |  Energy (Eh) =  -0.7281374439  |  Energy (eV) = -19.81362906  |  Spec. factor = 0.96170363  |  S^2 = 0.00131670  |  conv = True
+adc(2) root 1  |  Energy (Eh) =  -0.5231488176  |  Energy (eV) = -14.23560442  |  Spec. factor = 0.98928961  |  S^2 = 2.00001024  |  conv = True
+adc(2) root 2  |  Energy (Eh) =  -0.5231488176  |  Energy (eV) = -14.23560442  |  Spec. factor = 0.98928961  |  S^2 = 2.00001024  |  conv = True
+adc(2) root 3  |  Energy (Eh) =  -0.5231488176  |  Energy (eV) = -14.23560442  |  Spec. factor = 0.98928961  |  S^2 = 2.00001024  |  conv = True
+adc(2) root 4  |  Energy (Eh) =  -0.4793579296  |  Energy (eV) = -13.04399366  |  Spec. factor = 0.94283180  |  S^2 = 1.35613087  |  conv = True
+adc(2) root 5  |  Energy (Eh) =  -0.4793579296  |  Energy (eV) = -13.04399366  |  Spec. factor = 0.94283180  |  S^2 = 1.35613087  |  conv = True
+adc(2) root 6  |  Energy (Eh) =  -0.4793579296  |  Energy (eV) = -13.04399366  |  Spec. factor = 0.94283180  |  S^2 = 1.35613087  |  conv = True
 
-Importing ADC in PYSCF...
-e_corr_MPn=-0.27518270910919107
-scf_energy=-1937.41130805119
-E_ref_abs=-1937.6864907602992
+
+------------------------------------------------------------------------------
+
+            PRISM: Open-Source implementation of ab initio methods
+                    for excited states and spectroscopy
+
+                               Version 0.9
+
+                   Copyright (C) 2026 Prism Developers
+                   Contributors: Nicholas Yiching Chiang
+                                 Carlos E. V. de Moura
+                                 Nishshanka M. Lakshan
+                                 Rajat S. Majumder
+                                 Ilia M. Mazin
+                                 Donna H. Odhiambo
+                                 Bryce Pickett
+                                 James D. Serna
+                                 Alexander Yu. Sokolov
+
+            Unless required by applicable law or agreed to in
+            writing, software distributed under the GNU General
+            Public License v3.0 and is distributed on an "AS IS"
+            BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+            either express or implied.
+
+            See the License for the specific language governing
+            permissions and limitations.
+
+            Available at https://github.com/sokolov-group/prism
+
+------------------------------------------------------------------------------
+
+Importing Pyscf objects...
+
+Collecting reference wavefunction information...
+Reference wavefunction: scf
+
+
+Importing SR-ADC from PYSCF...
 Importing uadc_ea...
-Collecting necessary information for SOC
-Employing make_rdm1s_general
+Loading get_spin_square...
 
-*****make_rdm1s_general*****
+Importing prism.import_module.SRADC...
+
+*****collect_sf*****
+S_ref_old=
+[0.00131497 1.00000341 1.00000341 1.00000341 0.76733218 0.76733218
+ 0.76733218]
 Transforming rdm_bb in mo_a basis
-Use P to find S quantum number
-P_thresh=1e-06
-S_old_total=
-[1. 1. 1. 1. 1. 1. 1.]
+
+
+Initializing GENERAL_SF...
+ROADC-ea test
+
+ms_ref is None. Obtaining ms_ref from rdm_aabb_ref...
 
 *****rotate_rdm1s_to_ms*****
-degeneracy_atol =1e-05
+degeneracy_atol=1e-05
 deg_list=[1, 3, 3]
-Ms_old_total=
-[[ 0.  0. -0.  0. -0.  0.  0.]
- [ 0.  1. -0.  0.  0.  0. -0.]
- [-0. -0.  1. -0. -0.  0.  0.]
- [ 0.  0. -0.  1.  0.  0.  0.]
- [-0.  0. -0.  0.  0. -0.  0.]
- [ 0.  0.  0.  0. -0.  0.  0.]
- [ 0. -0.  0.  0.  0.  0.  0.]]
-sz_en_tot=
-[0. 1. 1. 1. 0. 0. 0.]
-Sz_evec_total=
-[[ 1.          0.          0.          0.          0.          0.          0.        ]
- [ 0.          0.98524228 -0.16886566 -0.02796479  0.          0.          0.        ]
- [ 0.         -0.02864126 -0.3237213   0.94571888  0.          0.          0.        ]
- [ 0.         -0.16875224 -0.93096128 -0.32378044  0.          0.          0.        ]
- [ 0.          0.          0.          0.          0.99745724 -0.07124107 -0.00194031]
- [ 0.          0.          0.          0.          0.01378631  0.16616971  0.98600079]
- [ 0.          0.          0.          0.         -0.06992134 -0.98352038  0.16672933]]
-Make sure S_total:
-[[1. 0. 0. 0. 0. 0. 0.]
- [0. 1. 0. 0. 0. 0. 0.]
- [0. 0. 1. 0. 0. 0. 0.]
- [0. 0. 0. 1. 0. 0. 0.]
- [0. 0. 0. 0. 1. 0. 0.]
- [0. 0. 0. 0. 0. 1. 0.]
- [0. 0. 0. 0. 0. 0. 1.]]
-S_total is diagonal
-Make sure E:
-[[-0.72861864  0.          0.          0.          0.          0.          0.        ]
- [ 0.         -0.52283653  0.          0.          0.          0.          0.        ]
- [ 0.          0.         -0.52283653  0.          0.          0.          0.        ]
- [ 0.          0.          0.         -0.52283653  0.          0.          0.        ]
- [ 0.          0.          0.          0.         -0.47962735  0.         -0.        ]
- [ 0.          0.          0.          0.          0.         -0.47962735 -0.        ]
- [ 0.          0.          0.          0.         -0.         -0.         -0.47962735]]
+S_ref is diagonal
 Energy is same after rotation
 
 *****get_sf_ref*****
-Make sure MS=
-[[ 0.  0. -0. -0. -0.  0.  0.]
- [ 0.  1. -0. -0.  0.  0. -0.]
- [-0.  0.  1. -0. -0.  0. -0.]
- [-0. -0. -0.  1. -0.  0.  0.]
- [-0.  0. -0. -0.  0. -0. -0.]
- [ 0.  0.  0.  0.  0.  0. -0.]
- [ 0. -0. -0.  0.  0.  0.  0.]]
 Ms is diagonal
 User define ms_ref
 ms_ref=1
@@ -292,37 +269,23 @@ roots_old=7
 roots_ref=3
 S_ref=[1.0, 1.0, 1.0]
 ms_ref=1
-E_ref=[-0.5228365287511499, -0.5228365287443761, -0.5228365287472388]
-set up xmol, contr_coeff
-max_memory_soc =4000
+E_ref=[-0.5231488175991528, -0.5231488176059919, -0.5231488176089076]
 Performing state-interaction spin–orbit coupling calculation within spin-free framework...
 Calculating Wigner 1-RDM...
-> CPU time for total bp calculation      4.20 sec, wall time      4.10 sec
+> CPU time for total bp calculation      9.48 sec, wall time      4.80 sec
 
-Summary of SI-ADC results for BP
-------------------------------------------------------------------------------------------------------------------
-  State    Degen.            E(total)         E(eV)           dE(eV)     dE(nm)        dE(cm-1)        Osc Str.  
-------------------------------------------------------------------------------------------------------------------
-    1        1           -0.526415703991   -14.32450105       0.0000                      0.0000               
-    2        1           -0.524626116371   -14.27580389       0.0487   25460.2524       392.7691      0.00000000
-    3        1           -0.524626116369   -14.27580389       0.0487   25460.2524       392.7691      0.00000000
-    4        1           -0.524626116367   -14.27580389       0.0487   25460.2524       392.7691      0.00000000
-    5        1           -0.521046941128   -14.17840957       0.1461    8486.7508      1178.3073      0.00000000
-    6        1           -0.521046941128   -14.17840957       0.1461    8486.7508      1178.3073      0.00000000
-    7        1           -0.521046941126   -14.17840957       0.1461    8486.7508      1178.3073      0.00000000
-    8        1           -0.521046941124   -14.17840957       0.1461    8486.7508      1178.3073      0.00000000
-    9        1           -0.521046941124   -14.17840957       0.1461    8486.7508      1178.3073      0.00000000
-----------------------------------------------------------------------------------------------------------------
-
-
-Oscillator Strengths: state i -> state f
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-1 -> 2: 0.00000000    2 -> 3: 0.00000000    3 -> 4: 0.00000000    4 -> 5: 0.00000000    5 -> 6: 0.00000000    6 -> 7: 0.00000000    7 -> 8: 0.00000000    8 -> 9: 0.00000000                      
-1 -> 3: 0.00000000    2 -> 4: 0.00000000    3 -> 5: 0.00000000    4 -> 6: 0.00000000    5 -> 7: 0.00000000    6 -> 8: 0.00000000    7 -> 9: 0.00000000                                            
-1 -> 4: 0.00000000    2 -> 5: 0.00000000    3 -> 6: 0.00000000    4 -> 7: 0.00000000    5 -> 8: 0.00000000    6 -> 9: 0.00000000                                                                  
-1 -> 5: 0.00000000    2 -> 6: 0.00000000    3 -> 7: 0.00000000    4 -> 8: 0.00000000    5 -> 9: 0.00000000                                                                                        
-1 -> 6: 0.00000000    2 -> 7: 0.00000000    3 -> 8: 0.00000000    4 -> 9: 0.00000000                                                                                                              
-1 -> 7: 0.00000000    2 -> 8: 0.00000000    3 -> 9: 0.00000000                                                                                                                                    
-1 -> 8: 0.00000000    2 -> 9: 0.00000000                                                                                                                                                          
-1 -> 9: 0.00000000                                                                                                                                                                                
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Summary of state-interaction BP calculation
+Note that S is expected values. ms is is determined from the maximum-weight state.
+----------------------------------------------------------------------------------------------------------------------------- 
+  State      S      ms(weight)          E(total)          dE(a.u.)        dE(eV)      dE(nm)         dE(cm-1)      Osc Str. 
+----------------------------------------------------------------------------------------------------------------------------- 
+    1    1.000000    0.0(0.31)       -0.527039129663     0.00000000       0.0000                      0.0000               
+    2    1.000000    0.0(0.47)       -0.525093973637     0.00194516       0.0529   23424.0091       426.9124      0.00000000
+    3    1.000000   -1.0(0.25)       -0.525093973633     0.00194516       0.0529   23424.0091       426.9124      0.00000000
+    4    1.000000    0.0(0.46)       -0.525093973632     0.00194516       0.0529   23424.0091       426.9124      0.00000000
+    5    1.000000    0.0(0.39)       -0.521203661578     0.00583547       0.1588    7808.0030      1280.7372      0.00000000
+    6    1.000000    0.0(0.47)       -0.521203661578     0.00583547       0.1588    7808.0030      1280.7372      0.00000000
+    7    1.000000    1.0(0.25)       -0.521203661575     0.00583547       0.1588    7808.0030      1280.7372      0.00000000
+    8    1.000000    0.0(0.47)       -0.521203661573     0.00583547       0.1588    7808.0030      1280.7372      0.00000000
+    9    1.000000   -1.0(0.33)       -0.521203661573     0.00583547       0.1588    7808.0030      1280.7372      0.00000000
+-----------------------------------------------------------------------------------------------------------------------------

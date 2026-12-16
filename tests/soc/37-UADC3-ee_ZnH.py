@@ -49,8 +49,8 @@ general_sf.gtensor=True
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],   0.1046221589 , 5)
-        self.assertAlmostEqual(E[1],   0.1046221589 , 5)
+        self.assertAlmostEqual(E[0],   0.1046221744 , 5)
+        self.assertAlmostEqual(E[1],   0.1046221744 , 5)
 
 
 
@@ -60,12 +60,12 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0], -1792.071075472776, 5)
-        self.assertAlmostEqual(en_soc[1], -1792.071075472776, 5)
-        self.assertAlmostEqual(en_soc[2], -1791.967168595431, 5)
-        self.assertAlmostEqual(en_soc[3], -1791.967168595430, 5)
-        self.assertAlmostEqual(en_soc[4], -1791.965717434269, 5)
-        self.assertAlmostEqual(en_soc[5], -1791.965717434268, 5)
+        self.assertAlmostEqual(en_soc[0], -1792.071075464558, 5)
+        self.assertAlmostEqual(en_soc[1], -1792.071075464557, 5)
+        self.assertAlmostEqual(en_soc[2], -1791.967168571746, 5)
+        self.assertAlmostEqual(en_soc[3], -1791.967168571746, 5)
+        self.assertAlmostEqual(en_soc[4], -1791.965717410500, 5)
+        self.assertAlmostEqual(en_soc[5], -1791.965717410499, 5)
 
 
 

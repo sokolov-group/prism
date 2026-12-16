@@ -31,6 +31,7 @@ myadc.method_type = "ip"
 myadc.conv_tol = 1e-12
 myadc.tol_residual = 1e-6
 myadc.method = "adc(3)"
+myadc.compute_spin_square = True
 myadc.approx_trans_moments = False
 E,U,P,X = myadc.kernel(nroots=10)
 
@@ -64,18 +65,18 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],     0.005373284752 , 5)
-        self.assertAlmostEqual(en_soc[1],     0.005374491393 , 5)
-        self.assertAlmostEqual(en_soc[2],     0.005376616457 , 5)
-        self.assertAlmostEqual(en_soc[3],     0.185330584997 , 5)
-        self.assertAlmostEqual(en_soc[4],     0.185332223855 , 5)
-        self.assertAlmostEqual(en_soc[5],     0.185332301583 , 5)
-        self.assertAlmostEqual(en_soc[6],     0.194463590460 , 5)
-        self.assertAlmostEqual(en_soc[7],     0.194465117495 , 5)
-        self.assertAlmostEqual(en_soc[8],     0.194525692282 , 5)        
-        self.assertAlmostEqual(en_soc[9],     0.210484457974 , 5)
-        self.assertAlmostEqual(en_soc[10],     0.210543710563 , 5)
-        self.assertAlmostEqual(en_soc[11],     0.210545096753 , 5)
+        self.assertAlmostEqual(en_soc[0],     0.005373284750, 5)
+        self.assertAlmostEqual(en_soc[1],     0.005374491392, 5)
+        self.assertAlmostEqual(en_soc[2],     0.005376616455, 5)
+        self.assertAlmostEqual(en_soc[3],     0.185330585003, 5)
+        self.assertAlmostEqual(en_soc[4],     0.185332223860, 5)
+        self.assertAlmostEqual(en_soc[5],     0.185332301589, 5)
+        self.assertAlmostEqual(en_soc[6],     0.194463590458, 5)
+        self.assertAlmostEqual(en_soc[7],     0.194465117493, 5)
+        self.assertAlmostEqual(en_soc[8],     0.194525692280, 5)        
+        self.assertAlmostEqual(en_soc[9],     0.210484457976, 5)
+        self.assertAlmostEqual(en_soc[10],    0.210543710564 , 5)
+        self.assertAlmostEqual(en_soc[11],    0.210545096755 , 5)
 
 
 

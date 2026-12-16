@@ -57,12 +57,12 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],     9.217850360877   , 5)
-        self.assertAlmostEqual(en_soc[1],     9.217850360877   , 5)
-        self.assertAlmostEqual(en_soc[2],     9.217850360891   , 5)
-        self.assertAlmostEqual(en_soc[3],     9.217850360891   , 5)
-        self.assertAlmostEqual(en_soc[4],     9.295965258928   , 5)
-        self.assertAlmostEqual(en_soc[5],     9.295965258928   , 5)
+        self.assertAlmostEqual(en_soc[0],     9.217850360888   , 5)
+        self.assertAlmostEqual(en_soc[1],     9.217850360888   , 5)
+        self.assertAlmostEqual(en_soc[2],     9.217850360892   , 5)
+        self.assertAlmostEqual(en_soc[3],     9.217850360892   , 5)
+        self.assertAlmostEqual(en_soc[4],     9.295965258934   , 5)
+        self.assertAlmostEqual(en_soc[5],     9.295965258934   , 5)
 
 
 

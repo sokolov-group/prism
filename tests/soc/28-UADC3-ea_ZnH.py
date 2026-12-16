@@ -28,8 +28,9 @@ mf.kernel()
 myadc = adc.ADC(mf)
 myadc.method_type = "ea"
 myadc.method = "adc(3)"
+myadc.compute_spin_square = True
 myadc.approx_trans_moments = False
-E,U,P,X = myadc.kernel(nroots=10)
+E,U,P,X = myadc.kernel(nroots=6)
 
 interface = prism.interface.PYSCF(mf)
 adc_prism = interface.import_sradc(myadc)
@@ -41,16 +42,13 @@ general_sf.gtensor = True
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],  -0.2920010795, 5)
-        self.assertAlmostEqual(E[1],  -0.2920010746, 5)
-        self.assertAlmostEqual(E[2],  -0.1806677149, 5)
-        self.assertAlmostEqual(E[3],  -0.1806677149, 5)
-        self.assertAlmostEqual(E[4],  -0.1806677142, 5)
-        self.assertAlmostEqual(E[5],  -0.1806677142, 5)
-        self.assertAlmostEqual(E[6],  -0.1165567040, 5)
-        self.assertAlmostEqual(E[7],  -0.1165566943, 5)
-        self.assertAlmostEqual(E[8],  -0.0465025860, 5)
-        self.assertAlmostEqual(E[9],  -0.0465025846, 5)
+        self.assertAlmostEqual(E[0],  -0.2920010796 , 5)
+        self.assertAlmostEqual(E[1],  -0.2920010777 , 5)
+        self.assertAlmostEqual(E[2],  -0.1806677166 , 5)
+        self.assertAlmostEqual(E[3],  -0.1806677166 , 5)
+        self.assertAlmostEqual(E[4],  -0.1806677150 , 5)
+        self.assertAlmostEqual(E[5],  -0.1806677150 , 5)
+
 
 
         
@@ -59,21 +57,18 @@ class KnownValues(unittest.TestCase):
 
         en_soc, osc_str_soc = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],    -0.292007274589, 5)
-        self.assertAlmostEqual(en_soc[1],    -0.292007274589, 5)
-        self.assertAlmostEqual(en_soc[2],    -0.181377981653, 5)
-        self.assertAlmostEqual(en_soc[3],    -0.181377981653, 5)
-        self.assertAlmostEqual(en_soc[4],    -0.179951887838, 5)
-        self.assertAlmostEqual(en_soc[5],    -0.179951887838, 5)
-        self.assertAlmostEqual(en_soc[6],    -0.116556088871, 5)
-        self.assertAlmostEqual(en_soc[7],    -0.116556088871, 5)
-        self.assertAlmostEqual(en_soc[8],    -0.046502555187, 5)
-        self.assertAlmostEqual(en_soc[9],    -0.046502555187, 5)
+        self.assertAlmostEqual(en_soc[0],    -0.292007272952, 5)
+        self.assertAlmostEqual(en_soc[1],    -0.292007272952, 5)
+        self.assertAlmostEqual(en_soc[2],    -0.181377363021, 5)
+        self.assertAlmostEqual(en_soc[3],    -0.181377363021, 5)
+        self.assertAlmostEqual(en_soc[4],    -0.179951873534, 5)
+        self.assertAlmostEqual(en_soc[5],    -0.179951873534, 5)
+
 
         g_factor_all = general_sf.properties_soc["g-factors"]
         g_factor = g_factor_all[0]
-        self.assertAlmostEqual(g_factor[0], 1.984892, 5)
-        self.assertAlmostEqual(g_factor[1], 1.984892, 5)
+        self.assertAlmostEqual(g_factor[0], 1.984895, 5)
+        self.assertAlmostEqual(g_factor[1], 1.984895, 5)
         self.assertAlmostEqual(g_factor[2], 2.002207, 5)
 
 

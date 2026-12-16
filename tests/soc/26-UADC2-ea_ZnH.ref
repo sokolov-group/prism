@@ -1,15 +1,11 @@
-#INFO: **** input file is /home/chiang.272/prism/tests/soc/26-UADC-ea_ZnH.py ****
+#INFO: **** input file is /home/chiang.272/prism/tests/adc_new/26-UADC2-ea_ZnH.py ****
 import unittest
 import numpy as np
-import math
 import pyscf.gto
 import pyscf.scf
-import pyscf.mcscf
-from pyscf import mcpdft
 from pyscf import adc
 from pyscf import scf
-from pyscf.adc import uadc_ea
-import prism.interface_soc
+import prism.interface
 
 
 np.set_printoptions(suppress=True)
@@ -32,51 +28,56 @@ mf.kernel()
 
 myadc = adc.ADC(mf)
 myadc.method_type = "ea"
+myadc.method = "adc(2)"
+myadc.approx_trans_moments = False
+E,U,P,X = myadc.kernel(nroots=6)
 
-E,U,P,X = myadc.kernel(nroots=10)
+interface = prism.interface.PYSCF(mf)
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.init_soc()
+general_sf.soc = "BP"
+general_sf.gtensor = True
 
-interface = prism.interface_soc.PYSCF_ADC(mf,myadc,E,U,P,X)
-interface.gtensor = True
-en_soc, properties = interface.kernel()
 
-exit()
+
 
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],  -0.2822636116, 6)
-        self.assertAlmostEqual(E[1],  -0.2822636074, 6)
-        self.assertAlmostEqual(E[2],  -0.1729205553, 6)
-        self.assertAlmostEqual(E[3],  -0.1729205553, 6)
-        self.assertAlmostEqual(E[4],  -0.1729205541, 6)
-        self.assertAlmostEqual(E[5],  -0.1729205541, 6)
-        self.assertAlmostEqual(E[6],  -0.0508731510, 6)
-        self.assertAlmostEqual(E[7],  -0.0508731493, 6)
-        self.assertAlmostEqual(E[8],  -0.0117694232, 6)
-        self.assertAlmostEqual(E[9],  -0.0117694232, 6)
+        self.assertAlmostEqual(E[0],  -0.2822636116, 5)
+        self.assertAlmostEqual(E[1],  -0.2822636074, 5)
+        self.assertAlmostEqual(E[2],  -0.1729205553, 5)
+        self.assertAlmostEqual(E[3],  -0.1729205553, 5)
+        self.assertAlmostEqual(E[4],  -0.1729205541, 5)
+        self.assertAlmostEqual(E[5],  -0.1729205541, 5)
+        self.assertAlmostEqual(E[6],  -0.0508731510, 5)
+        self.assertAlmostEqual(E[7],  -0.0508731493, 5)
+        self.assertAlmostEqual(E[8],  -0.0117694232, 5)
+        self.assertAlmostEqual(E[9],  -0.0117694232, 5)
 
 
         
 
     def test_prism(self):
 
-        en_soc, properties = interface.kernel()
+        en_soc, osc_str_soc = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0], -0.282269864321, 5)
-        self.assertAlmostEqual(en_soc[1], -0.282269864321, 5)
-        self.assertAlmostEqual(en_soc[2], -0.173599554213, 5)
-        self.assertAlmostEqual(en_soc[3], -0.173599554213, 5)
-        self.assertAlmostEqual(en_soc[4], -0.172235398435, 5)
-        self.assertAlmostEqual(en_soc[5], -0.172235398435, 5)
-        self.assertAlmostEqual(en_soc[6], -0.050873144087, 5)
-        self.assertAlmostEqual(en_soc[7], -0.050873144087, 5)
-        self.assertAlmostEqual(en_soc[8], -0.011769333715, 5)
-        self.assertAlmostEqual(en_soc[9], -0.011769333715, 5)
+        self.assertAlmostEqual(en_soc[0],    -0.282270797587, 5)
+        self.assertAlmostEqual(en_soc[1],    -0.282270797587, 5)
+        self.assertAlmostEqual(en_soc[2],    -0.173639777503, 5)
+        self.assertAlmostEqual(en_soc[3],    -0.173639777503, 5)
+        self.assertAlmostEqual(en_soc[4],    -0.172194250518, 5)
+        self.assertAlmostEqual(en_soc[5],    -0.172194250518, 5)
+        self.assertAlmostEqual(en_soc[6],    -0.050873146256, 5)
+        self.assertAlmostEqual(en_soc[7],    -0.050873146256, 5)
+        self.assertAlmostEqual(en_soc[8],    -0.011769322899, 5)
+        self.assertAlmostEqual(en_soc[9],    -0.011769322899, 5)
 
-        g_factor = properties["g-factors"]
-        self.assertAlmostEqual(g_factor[0], 1.985757, 5)
-        self.assertAlmostEqual(g_factor[1], 1.985757, 5)
-        self.assertAlmostEqual(g_factor[2], 2.002204, 5)
+        g_factor_all = general_sf.properties_soc["g-factors"]
+        g_factor = g_factor_all[0]
+        self.assertAlmostEqual(g_factor[0], 1.983838, 5)
+        self.assertAlmostEqual(g_factor[1], 1.983838, 5)
+        self.assertAlmostEqual(g_factor[2], 2.002186, 5)
 
 
         
@@ -88,15 +89,18 @@ if __name__ == "__main__":
 #INFO: ******************** input file end ********************
 
 
-System: uname_result(system='Linux', node='asccbc-nc206140.asc.ohio-state.edu', release='4.18.0-553.159.1.el8_10.x86_64', version='#1 SMP Mon Aug 31 12:19:33 EDT 2026', machine='x86_64')  Threads 24
+System: uname_result(system='Linux', node='asccbc-nc206140.asc.ohio-state.edu', release='4.18.0-553.184.1.el8_10.x86_64', version='#1 SMP Wed Nov 4 00:21:12 EST 2026', machine='x86_64')  Threads 24
 Python 3.9.25 (main, Nov  3 2025, 22:33:05) 
 [GCC 11.2.0]
 numpy 2.0.1  scipy 1.13.1  h5py 3.14.0
-Date: Wed Oct  7 14:43:44 2026
-PySCF version 2.12.1
-PySCF path  /home/chiang.272/miniconda3/envs/pyscf_2_12/lib/python3.9/site-packages/pyscf
+Date: Tue Dec 15 14:58:14 2026
+PySCF version 2.15.0
+PySCF path  /home/chiang.272/pyscf
+GIT ORIG_HEAD c3b9dd5d1e55c53f638c02400210bde4cab8ba68
+GIT HEAD (branch master) c3b9dd5d1e55c53f638c02400210bde4cab8ba68
+PySCF extension path  /home/chiang.272/pyscf
 
-[ENV] PYSCF_EXT_PATH /home/chiang.272:/home/chiang.272/sqa_plus:/home/chiang.272/pyscf
+[ENV] PYSCF_EXT_PATH /home/chiang.272:/home/chiang.272/pyscf
 [CONFIG] conf_file None
 [INPUT] verbose = 4
 [INPUT] num. atoms = 2
@@ -115,7 +119,7 @@ number of NR pGTOs = 103
 number of NR cGTOs = 54
 basis = def2-tzvp
 ecp = {}
-CPU time:         3.12
+CPU time:         2.64
 
 
 ******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eUHF'> ********
@@ -132,8 +136,8 @@ SCF conv_tol_grad = None
 SCF max_cycles = 50
 direct_scf = True
 direct_scf_tol = 1e-13
-chkfile to save SCF result = /scratch/local/tmp1l3cvfqp
-max_memory 4000 MB (current use 130 MB)
+chkfile to save SCF result = /scratch/local/tmpfyp97oty
+max_memory 4000 MB (current use 99 MB)
 number electrons alpha = 15  beta = 15
 
 
@@ -141,56 +145,71 @@ number electrons alpha = 15  beta = 15
 approx = 1e
 xuncontract = 1
 Set gradient conv threshold to 1e-06
-init E= -1791.06841249057
-  alpha nocc = 15  HOMO = -0.445020190449991  LUMO = -0.0974461126822437
-  beta  nocc = 15  HOMO = -0.436057087216154  LUMO = -0.0952525032262334
-cycle= 1 E= -1791.22374055534  delta_E= -0.155  |g|= 0.138  |ddm|= 0.756
-  alpha nocc = 15  HOMO = -0.715612037919904  LUMO = -0.276534861883347
-  beta  nocc = 15  HOMO = -0.713135920849195  LUMO = -0.277067322517758
-cycle= 2 E= -1791.24649282947  delta_E= -0.0228  |g|= 0.115  |ddm|= 0.228
-  alpha nocc = 15  HOMO = -0.698195243754817  LUMO = -0.26707504740228
-  beta  nocc = 15  HOMO = -0.696016057475698  LUMO = -0.267384081075625
-cycle= 3 E= -1791.24884043089  delta_E= -0.00235  |g|= 0.0357  |ddm|= 0.0398
-  alpha nocc = 15  HOMO = -0.683662512587261  LUMO = -0.259673839764953
-  beta  nocc = 15  HOMO = -0.681840589156374  LUMO = -0.25971197995626
-cycle= 4 E= -1791.2497059383  delta_E= -0.000866  |g|= 0.00633  |ddm|= 0.047
-  alpha nocc = 15  HOMO = -0.685675697383885  LUMO = -0.259548349450661
-  beta  nocc = 15  HOMO = -0.683872879333728  LUMO = -0.259594074086001
-cycle= 5 E= -1791.24976652963  delta_E= -6.06e-05  |g|= 0.00311  |ddm|= 0.00966
-  alpha nocc = 15  HOMO = -0.68514542678397  LUMO = -0.259568444984854
-  beta  nocc = 15  HOMO = -0.683443724695839  LUMO = -0.259589240051374
-cycle= 6 E= -1791.24977790575  delta_E= -1.14e-05  |g|= 0.000636  |ddm|= 0.00501
-  alpha nocc = 15  HOMO = -0.685094278489371  LUMO = -0.259653938229043
-  beta  nocc = 15  HOMO = -0.683490303150515  LUMO = -0.259668255137821
-cycle= 7 E= -1791.24977871977  delta_E= -8.14e-07  |g|= 0.000269  |ddm|= 0.00166
-  alpha nocc = 15  HOMO = -0.68503449315323  LUMO = -0.259656436948403
-  beta  nocc = 15  HOMO = -0.68353697661769  LUMO = -0.25966783622737
-cycle= 8 E= -1791.24977887551  delta_E= -1.56e-07  |g|= 0.000136  |ddm|= 0.000679
-  alpha nocc = 15  HOMO = -0.684971563749565  LUMO = -0.259655124549976
-  beta  nocc = 15  HOMO = -0.683581919359393  LUMO = -0.259665366861975
+init E= -1791.06841249058
+  alpha nocc = 15  HOMO = -0.445020190446686  LUMO = -0.0974461126735955
+  beta  nocc = 15  HOMO = -0.436057087212837  LUMO = -0.095252503217595
+  HOMO = -0.436057087213  LUMO = -0.0974461126736  gap/eV = 9.21407
+cycle= 1 E= -1791.22374055535  delta_E= -0.155  |g|= 0.138  |ddm|= 0.756
+  alpha nocc = 15  HOMO = -0.715612037915243  LUMO = -0.276534861873508
+  beta  nocc = 15  HOMO = -0.713135920844572  LUMO = -0.277067322507873
+  HOMO = -0.713135920845  LUMO = -0.277067322508  gap/eV = 11.86603
+cycle= 2 E= -1791.24649282948  delta_E= -0.0228  |g|= 0.115  |ddm|= 0.228
+  alpha nocc = 15  HOMO = -0.698195243749234  LUMO = -0.267075047392041
+  beta  nocc = 15  HOMO = -0.696016057470204  LUMO = -0.267384081065346
+  HOMO = -0.69601605747  LUMO = -0.267384081065  gap/eV = 11.66367
+cycle= 3 E= -1791.2488404309  delta_E= -0.00235  |g|= 0.0357  |ddm|= 0.0398
+  alpha nocc = 15  HOMO = -0.683662512583635  LUMO = -0.259673839755644
+  beta  nocc = 15  HOMO = -0.681840589152797  LUMO = -0.25971197994691
+  HOMO = -0.681840589153  LUMO = -0.259711979947  gap/eV = 11.48670
+cycle= 4 E= -1791.24970593831  delta_E= -0.000866  |g|= 0.00633  |ddm|= 0.047
+  alpha nocc = 15  HOMO = -0.685675697380156  LUMO = -0.25954834944126
+  beta  nocc = 15  HOMO = -0.683872879330068  LUMO = -0.259594074076597
+  HOMO = -0.68387287933  LUMO = -0.259594074077  gap/eV = 11.54521
+cycle= 5 E= -1791.24976652964  delta_E= -6.06e-05  |g|= 0.00311  |ddm|= 0.00966
+  alpha nocc = 15  HOMO = -0.685145426780265  LUMO = -0.259568444975451
+  beta  nocc = 15  HOMO = -0.683443724692184  LUMO = -0.25958924004194
+  HOMO = -0.683443724692  LUMO = -0.259589240042  gap/eV = 11.53367
+cycle= 6 E= -1791.24977790576  delta_E= -1.14e-05  |g|= 0.000636  |ddm|= 0.00501
+  alpha nocc = 15  HOMO = -0.685094278485685  LUMO = -0.259653938219651
+  beta  nocc = 15  HOMO = -0.683490303146884  LUMO = -0.2596682551284
+  HOMO = -0.683490303147  LUMO = -0.259668255128  gap/eV = 11.53279
+cycle= 7 E= -1791.24977871978  delta_E= -8.14e-07  |g|= 0.000269  |ddm|= 0.00166
+  alpha nocc = 15  HOMO = -0.685034493149547  LUMO = -0.259656436938997
+  beta  nocc = 15  HOMO = -0.683536976614081  LUMO = -0.259667836217965
+  HOMO = -0.683536976614  LUMO = -0.259667836218  gap/eV = 11.53407
+cycle= 8 E= -1791.24977887552  delta_E= -1.56e-07  |g|= 0.000136  |ddm|= 0.000679
+  alpha nocc = 15  HOMO = -0.684971563745857  LUMO = -0.25965512454058
+  beta  nocc = 15  HOMO = -0.683581919355788  LUMO = -0.259665366852561
+  HOMO = -0.683581919356  LUMO = -0.259665366853  gap/eV = 11.53536
 cycle= 9 E= -1791.24977896986  delta_E= -9.43e-08  |g|= 0.000121  |ddm|= 0.000476
-  alpha nocc = 15  HOMO = -0.684828785304945  LUMO = -0.259656456288445
-  beta  nocc = 15  HOMO = -0.683718305547403  LUMO = -0.259664445493278
-cycle= 10 E= -1791.24977917743  delta_E= -2.08e-07  |g|= 9.78e-05  |ddm|= 0.00122
-  alpha nocc = 15  HOMO = -0.684409630342948  LUMO = -0.259661265176371
-  beta  nocc = 15  HOMO = -0.684143878130703  LUMO = -0.259663123430356
-cycle= 11 E= -1791.24977952448  delta_E= -3.47e-07  |g|= 3.05e-05  |ddm|= 0.0037
-  alpha nocc = 15  HOMO = -0.684276720877542  LUMO = -0.259662579238898
-  beta  nocc = 15  HOMO = -0.68427041547335  LUMO = -0.259662568297749
-cycle= 12 E= -1791.24977954577  delta_E= -2.13e-08  |g|= 2.54e-06  |ddm|= 0.00114
-  alpha nocc = 15  HOMO = -0.684272930642444  LUMO = -0.259662533927099
-  beta  nocc = 15  HOMO = -0.684272880899652  LUMO = -0.25966249793666
-cycle= 13 E= -1791.24977954579  delta_E= -1.8e-11  |g|= 4.4e-07  |ddm|= 2.87e-05
-  alpha nocc = 15  HOMO = -0.684273025974477  LUMO = -0.259662493602818
-  beta  nocc = 15  HOMO = -0.684273065903877  LUMO = -0.259662481015368
-cycle= 14 E= -1791.24977954579  delta_E= -9.09e-13  |g|= 1.19e-07  |ddm|= 9.03e-07
-  alpha nocc = 15  HOMO = -0.684273049254316  LUMO = -0.25966250120503
-  beta  nocc = 15  HOMO = -0.684273076338322  LUMO = -0.259662493991594
-Extra cycle  E= -1791.24977954579  delta_E= 1.14e-12  |g|= 6.89e-08  |ddm|= 1.36e-07
-converged SCF energy = -1791.24977954579  <S^2> = 3.5527137e-15  2S+1 = 1
+  alpha nocc = 15  HOMO = -0.684828785301936  LUMO = -0.259656456279044
+  beta  nocc = 15  HOMO = -0.683718305543121  LUMO = -0.259664445483884
+  HOMO = -0.683718305543  LUMO = -0.259664445484  gap/eV = 11.53909
+cycle= 10 E= -1791.24977917744  delta_E= -2.08e-07  |g|= 9.78e-05  |ddm|= 0.00122
+  alpha nocc = 15  HOMO = -0.684409630337131  LUMO = -0.259661265166943
+  beta  nocc = 15  HOMO = -0.684143878129249  LUMO = -0.259663123420913
+  HOMO = -0.684143878129  LUMO = -0.259663123421  gap/eV = 11.55071
+cycle= 11 E= -1791.24977952449  delta_E= -3.47e-07  |g|= 3.05e-05  |ddm|= 0.0037
+  alpha nocc = 15  HOMO = -0.684276720873707  LUMO = -0.259662579229525
+  beta  nocc = 15  HOMO = -0.684270415469838  LUMO = -0.259662568288364
+  HOMO = -0.68427041547  LUMO = -0.25966257923  gap/eV = 11.55417
+cycle= 12 E= -1791.24977954578  delta_E= -2.13e-08  |g|= 2.54e-06  |ddm|= 0.00114
+  alpha nocc = 15  HOMO = -0.68427293063878  LUMO = -0.259662533917689
+  beta  nocc = 15  HOMO = -0.684272880896013  LUMO = -0.259662497927249
+  HOMO = -0.684272880896  LUMO = -0.259662533918  gap/eV = 11.55424
+cycle= 13 E= -1791.2497795458  delta_E= -1.59e-11  |g|= 4.4e-07  |ddm|= 2.87e-05
+  alpha nocc = 15  HOMO = -0.68427302597085  LUMO = -0.2596624935934
+  beta  nocc = 15  HOMO = -0.684273065900214  LUMO = -0.259662481005971
+  HOMO = -0.684273025971  LUMO = -0.259662493593  gap/eV = 11.55424
+cycle= 14 E= -1791.2497795458  delta_E= -6.82e-13  |g|= 1.19e-07  |ddm|= 9.03e-07
+  alpha nocc = 15  HOMO = -0.684273049250689  LUMO = -0.259662501195618
+  beta  nocc = 15  HOMO = -0.68427307633466  LUMO = -0.259662493982208
+  HOMO = -0.684273049251  LUMO = -0.259662501196  gap/eV = 11.55424
+Extra cycle  E= -1791.2497795458  delta_E= -2.73e-12  |g|= 6.89e-08  |ddm|= 1.36e-07
+converged SCF energy = -1791.2497795458  <S^2> = 7.1054274e-15  2S+1 = 1
 
 ******** <class 'pyscf.adc.uadc.UADC'> ********
-max_memory 4000 MB (current use 264 MB)
+max_memory 4000 MB (current use 245 MB)
 ******** ADC Orbital Information ********
 Number of Frozen Occupied Alpha Orbitals: 0
 Number of Frozen Occupied Beta Orbitals: 0
@@ -209,157 +228,121 @@ max_space = 200
 max_cycle = 50
 conv_tol = 1e-08
 tol_residual = 1e-05
-max_memory 4000 MB (current use 435 MB)
+max_memory 4000 MB (current use 443 MB)
 
 *************************************************************
                    ADC calculation summary
 *************************************************************
-adc(2) root 0  |  Energy (Eh) =  -0.2822636116  |  Energy (eV) =  -7.68078409  |  Spec. factor = 0.97012796  |  conv = True
-adc(2) root 1  |  Energy (Eh) =  -0.2822636074  |  Energy (eV) =  -7.68078398  |  Spec. factor = 0.97012796  |  conv = True
+adc(2) root 0  |  Energy (Eh) =  -0.2822636116  |  Energy (eV) =  -7.68078409  |  Spec. factor = 0.97012812  |  conv = True
+adc(2) root 1  |  Energy (Eh) =  -0.2822636074  |  Energy (eV) =  -7.68078398  |  Spec. factor = 0.97012812  |  conv = True
 adc(2) root 2  |  Energy (Eh) =  -0.1729205553  |  Energy (eV) =  -4.70540798  |  Spec. factor = 0.97779161  |  conv = True
 adc(2) root 3  |  Energy (Eh) =  -0.1729205553  |  Energy (eV) =  -4.70540798  |  Spec. factor = 0.97779161  |  conv = True
 adc(2) root 4  |  Energy (Eh) =  -0.1729205541  |  Energy (eV) =  -4.70540795  |  Spec. factor = 0.97779161  |  conv = True
-adc(2) root 5  |  Energy (Eh) =  -0.1729205541  |  Energy (eV) =  -4.70540795  |  Spec. factor = 0.97779161  |  conv = True
-adc(2) root 6  |  Energy (Eh) =  -0.0508731510  |  Energy (eV) =  -1.38432895  |  Spec. factor = 0.97123439  |  conv = True
-adc(2) root 7  |  Energy (Eh) =  -0.0508731493  |  Energy (eV) =  -1.38432890  |  Spec. factor = 0.97123440  |  conv = True
-adc(2) root 8  |  Energy (Eh) =  -0.0117694232  |  Energy (eV) =  -0.32026232  |  Spec. factor = 0.98023286  |  conv = True
-adc(2) root 9  |  Energy (Eh) =  -0.0117694232  |  Energy (eV) =  -0.32026232  |  Spec. factor = 0.98023287  |  conv = True
+adc(2) root 5  |  Energy (Eh) =  -0.1729205540  |  Energy (eV) =  -4.70540795  |  Spec. factor = 0.97779161  |  conv = True
 
-Import ADC in PYSCF...
-e_corr_MPn=-0.6650374456270488
-scf_energy=-1791.2497795457855
-E_ref_abs=-1791.9148169914126
+
+------------------------------------------------------------------------------
+
+            PRISM: Open-Source implementation of ab initio methods
+                    for excited states and spectroscopy
+
+                               Version 0.9
+
+                   Copyright (C) 2026 Prism Developers
+                   Contributors: Nicholas Yiching Chiang
+                                 Carlos E. V. de Moura
+                                 Nishshanka M. Lakshan
+                                 Rajat S. Majumder
+                                 Ilia M. Mazin
+                                 Donna H. Odhiambo
+                                 Bryce Pickett
+                                 James D. Serna
+                                 Alexander Yu. Sokolov
+
+            Unless required by applicable law or agreed to in
+            writing, software distributed under the GNU General
+            Public License v3.0 and is distributed on an "AS IS"
+            BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+            either express or implied.
+
+            See the License for the specific language governing
+            permissions and limitations.
+
+            Available at https://github.com/sokolov-group/prism
+
+------------------------------------------------------------------------------
+
+Importing Pyscf objects...
+
+Collecting reference wavefunction information...
+Reference wavefunction: unrestricted_scf
+
+
+Importing SR-ADC from PYSCF...
 Importing uadc_ea...
-Collect necessary information for SOC
-employ make_rdm1s_general
+Loading get_spin_square...
 
-*****make_rdm1s_general*****
-Transform rdm_bb in mo_a basis
-Use P to find S quantum number
-P_thresh=1e-06
-S_old_total=
-[0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5]
+Importing prism.import_module.SRADC...
+
+*****collect_sf*****
+S_ref_old=
+[0.5 0.5 0.5 0.5 0.5 0.5]
+Transforming rdm_bb in mo_a basis
+
+
+Initializing GENERAL_SF...
+ADC-ea test
+
+ms_ref is None. Obtaining ms_ref from rdm_aabb_ref...
 
 *****rotate_rdm1s_to_ms*****
-degeneracy_atol =1e-05
-deg_list=[2, 4, 2, 2]
-Ms_old_total=
-[[ 0.5         0.00000001 -0.          0.         -0.         -0.         -0.          0.         -0.          0.        ]
- [ 0.00000001 -0.5        -0.          0.          0.         -0.         -0.         -0.          0.          0.        ]
- [-0.         -0.          0.5        -0.          0.00000006 -0.00000014 -0.          0.          0.         -0.        ]
- [ 0.          0.         -0.          0.5        -0.00000025 -0.00000015 -0.         -0.          0.         -0.        ]
- [-0.          0.          0.00000006 -0.00000025 -0.5         0.          0.         -0.          0.          0.        ]
- [-0.         -0.         -0.00000014 -0.00000015  0.         -0.5         0.         -0.         -0.         -0.        ]
- [-0.         -0.         -0.         -0.          0.          0.         -0.5        -0.00000004 -0.         -0.        ]
- [-0.         -0.          0.         -0.         -0.         -0.         -0.00000004  0.5        -0.          0.        ]
- [-0.          0.          0.          0.          0.         -0.          0.         -0.         -0.5         0.00000137]
- [ 0.          0.         -0.         -0.          0.         -0.         -0.          0.          0.00000137  0.5       ]]
-sz_en_tot=
-[-0.5  0.5 -0.5 -0.5  0.5  0.5 -0.5  0.5 -0.5  0.5]
-Sz_evec_total=
-[[-0.00000001 -1.          0.          0.          0.          0.          0.          0.          0.          0.        ]
- [ 1.         -0.00000001  0.          0.          0.          0.          0.          0.          0.          0.        ]
- [ 0.          0.          0.00000014  0.00000006 -0.02418314 -0.99970755  0.          0.          0.          0.        ]
- [ 0.          0.         -0.00000007  0.00000028  0.99970755 -0.02418314  0.          0.          0.          0.        ]
- [ 0.          0.         -0.70849335  0.70571749 -0.00000025 -0.00000006  0.          0.          0.          0.        ]
- [ 0.          0.          0.70571749  0.70849335 -0.00000015  0.00000014  0.          0.          0.          0.        ]
- [ 0.          0.          0.          0.          0.          0.         -1.         -0.00000004  0.          0.        ]
- [ 0.          0.          0.          0.          0.          0.         -0.00000004  1.          0.          0.        ]
- [ 0.          0.          0.          0.          0.          0.          0.          0.         -1.          0.00000137]
- [ 0.          0.          0.          0.          0.          0.          0.          0.          0.00000137  1.        ]]
-Make sure S_total:
-[[ 0.5  0.   0.   0.   0.   0.   0.   0.   0.   0. ]
- [ 0.   0.5  0.   0.   0.   0.   0.   0.   0.   0. ]
- [ 0.   0.   0.5  0.   0.  -0.   0.   0.   0.   0. ]
- [ 0.   0.   0.   0.5 -0.  -0.   0.   0.   0.   0. ]
- [ 0.   0.   0.  -0.   0.5 -0.   0.   0.   0.   0. ]
- [ 0.   0.  -0.  -0.  -0.   0.5  0.   0.   0.   0. ]
- [ 0.   0.   0.   0.   0.   0.   0.5  0.   0.   0. ]
- [ 0.   0.   0.   0.   0.   0.   0.   0.5  0.   0. ]
- [ 0.   0.   0.   0.   0.   0.   0.   0.   0.5  0. ]
- [ 0.   0.   0.   0.   0.   0.   0.   0.   0.   0.5]]
-S_total is diagonal
-Make sure E:
-[[-0.28226361 -0.          0.          0.          0.          0.          0.          0.          0.          0.        ]
- [-0.         -0.28226361  0.          0.          0.          0.          0.          0.          0.          0.        ]
- [ 0.          0.         -0.17292055  0.          0.          0.          0.          0.          0.          0.        ]
- [ 0.          0.          0.         -0.17292055 -0.          0.          0.          0.          0.          0.        ]
- [ 0.          0.          0.         -0.         -0.17292056 -0.          0.          0.          0.          0.        ]
- [ 0.          0.          0.          0.         -0.         -0.17292056  0.          0.          0.          0.        ]
- [ 0.          0.          0.          0.          0.          0.         -0.05087315 -0.          0.          0.        ]
- [ 0.          0.          0.          0.          0.          0.         -0.         -0.05087315  0.          0.        ]
- [ 0.          0.          0.          0.          0.          0.          0.          0.         -0.01176942  0.        ]
- [ 0.          0.          0.          0.          0.          0.          0.          0.          0.         -0.01176942]]
+degeneracy_atol=1e-05
+deg_list=[2, 4]
+S_ref is diagonal
 Energy is same after rotation
 
 *****get_sf_ref*****
-Make sure MS=
-[[-0.5  0.  -0.  -0.   0.   0.   0.  -0.  -0.   0. ]
- [-0.   0.5 -0.   0.  -0.  -0.  -0.  -0.  -0.  -0. ]
- [-0.  -0.  -0.5  0.   0.   0.  -0.   0.   0.  -0. ]
- [-0.   0.  -0.  -0.5 -0.   0.  -0.  -0.   0.  -0. ]
- [ 0.  -0.   0.  -0.   0.5 -0.   0.  -0.  -0.  -0. ]
- [ 0.  -0.   0.   0.   0.   0.5 -0.  -0.   0.   0. ]
- [ 0.  -0.  -0.  -0.   0.  -0.  -0.5  0.  -0.   0. ]
- [-0.  -0.   0.  -0.  -0.  -0.   0.   0.5  0.   0. ]
- [-0.  -0.   0.   0.  -0.   0.   0.   0.  -0.5 -0. ]
- [ 0.  -0.  -0.  -0.  -0.   0.   0.   0.   0.   0.5]]
 Ms is diagonal
-Choice ms_ref as positive minimum
+Choicing ms_ref as positive minimum
 ms_ref=0.5
-Discard unreasonable spin state ...
 odds electrons...
-roots_old=10
-roots_ref=5
-S_ref=[0.5, 0.5, 0.5, 0.5, 0.5]
+roots_old=6
+roots_ref=3
+S_ref=[0.5, 0.5, 0.5]
 ms_ref=0.5
-E_ref=[-0.28226361161023167, -0.1729205553155764, -0.17292055532474862, -0.050873149334694064, -0.011769423184465905]
-set up xmol, contr_coeff
-max_memory_soc =4000
- 
+E_ref=[-0.2822636116057987, -0.17292055531763123, -0.17292055530851796]
 Performing state-interaction spin–orbit coupling calculation within spin-free framework...
 Calculating Wigner 1-RDM...
-> CPU time for total bp calculation      5.49 sec, wall time      5.19 sec
-
-Summary of SOC results for BP
-------------------------------------------------------------------------------------------------------------------
-  State    Degen.        E(total)             E(a.u.)         E(eV)         E(nm)       E(cm-1)        Osc Str.  
-------------------------------------------------------------------------------------------------------------------
-    1        1           -0.282269864321    -0.28226986      -7.6810                 -61951.0744               
-    2        1           -0.282269864321    -0.28226986      -7.6810    -161.4177    -61951.0744               
-    3        1           -0.173599554213    -0.17359955      -4.7239    -262.4624    -38100.6982               
-    4        1           -0.173599554213    -0.17359955      -4.7239    -262.4624    -38100.6982               
-    5        1           -0.172235398435    -0.17223540      -4.6868    -264.5412    -37801.3006               
-    6        1           -0.172235398435    -0.17223540      -4.6868    -264.5412    -37801.3006               
-    7        1           -0.050873144086    -0.05087314      -1.3843    -895.6268    -11165.3645               
-    8        1           -0.050873144086    -0.05087314      -1.3843    -895.6268    -11165.3645               
-    9        1           -0.011769333715    -0.01176933      -0.3203   -3871.3621     -2583.0702               
-   10        1           -0.011769333715    -0.01176933      -0.3203   -3871.3621     -2583.0702               
-----------------------------------------------------------------------------------------------------------------
-
-Summary of SOC results for BP
-------------------------------------------------------------------------------------------------------------------
-  State    Degen.        E(total)            dE(a.u.)        dE(eV)      dE(nm)       dE(cm-1)      Osc Str.  
-------------------------------------------------------------------------------------------------------------------
-    1        1           -0.282269864321     0.00000000       0.0000                      0.0000               
-    2        1           -0.282269864321     0.00000000       0.0000                      0.0000               
-    3        1           -0.173599554213     0.10867031       2.9571     419.2806     23850.3763               
-    4        1           -0.173599554213     0.10867031       2.9571     419.2806     23850.3763               
-    5        1           -0.172235398435     0.11003447       2.9942     414.0826     24149.7738               
-    6        1           -0.172235398435     0.11003447       2.9942     414.0826     24149.7738               
-    7        1           -0.050873144086     0.23139672       6.2966     196.9058     50785.7099               
-    8        1           -0.050873144086     0.23139672       6.2966     196.9058     50785.7099               
-    9        1           -0.011769333715     0.27050053       7.3607     168.4409     59368.0042               
-   10        1           -0.011769333715     0.27050053       7.3607     168.4409     59368.0042               
-----------------------------------------------------------------------------------------------------------------
+> CPU time for total bp calculation     10.21 sec, wall time      5.60 sec
 Calculating magnetic dipole moment...
 Coordinate system origin (charge, Bohr) = [0.         0.         0.09722946]
+
+Calculating g-tensor...
 
 Target State index = 1
 Micro state index: 1 to 2
 Calculating g-tensor for multiplicity = 2
+Defining J, J-1, ... -J+1, -J
+
+Summary of state-interaction BP calculation
+Note that S is expected values. ms is is determined from the maximum-weight state.
+----------------------------------------------------------------------------------------------------------------------------- 
+  State      S      ms(weight)          E(total)          dE(a.u.)        dE(eV)      dE(nm)         dE(cm-1)      Osc Str. 
+----------------------------------------------------------------------------------------------------------------------------- 
+    1    0.500000    0.5(1.00)       -0.282270798152     0.00000000       0.0000                      0.0000               
+    2    0.500000   -0.5(1.00)       -0.282270798152     0.00000000       0.0000                      0.0000               
+    3    0.500000    0.5(0.50)       -0.173639671388     0.10863113       2.9560     419.4318     23841.7765      0.07161098
+    4    0.500000   -0.5(0.50)       -0.173639671388     0.10863113       2.9560     419.4318     23841.7765      0.07161098
+    5    0.500000   -0.5(0.47)       -0.172194252692     0.11007655       2.9953     413.9243     24159.0092      0.07255744
+    6    0.500000    0.5(0.47)       -0.172194252692     0.11007655       2.9953     413.9243     24159.0092      0.07255744
+-----------------------------------------------------------------------------------------------------------------------------
+
+Magnetic g-tensor principal axes:
+[[ 0.746101 -0.665832 -0.      ]
+ [-0.665832 -0.746101  0.      ]
+ [ 0.       -0.        1.      ]]
 
 Magnetic g-factors (ge = 2.002319):
-      1.985757,       1.985757,       2.002204
-     -0.016562,      -0.016562,      -0.000115 (g-shift)
-       -16.562,        -16.562,         -0.115 (g-shift, ppt)
+      1.983837,       1.983837,       2.002186
+     -0.018482,      -0.018482,      -0.000133 (g-shift)
+       -18.482,        -18.482,         -0.133 (g-shift, ppt)

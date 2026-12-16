@@ -29,6 +29,7 @@ myadc.method_type = "ip"
 myadc.method = "adc(3)"
 myadc.conv_tol = 1e-12
 myadc.tol_residual = 1e-6
+myadc.compute_spin_square = True
 myadc.approx_trans_moments = False
 E,U,P,X = myadc.kernel(nroots=6)
 
@@ -57,10 +58,10 @@ class KnownValues(unittest.TestCase):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0],     0.111618369485   , 5)
-        self.assertAlmostEqual(en_soc[1],     0.111618369485   , 5)
-        self.assertAlmostEqual(en_soc[2],     0.111618369498   , 5)
-        self.assertAlmostEqual(en_soc[3],     0.111618369498   , 5)
+        self.assertAlmostEqual(en_soc[0],     0.111618369490   , 5)
+        self.assertAlmostEqual(en_soc[1],     0.111618369490   , 5)
+        self.assertAlmostEqual(en_soc[2],     0.111618369493   , 5)
+        self.assertAlmostEqual(en_soc[3],     0.111618369493   , 5)
         self.assertAlmostEqual(en_soc[4],     0.115633153776   , 5)
         self.assertAlmostEqual(en_soc[5],     0.115633153776   , 5)
 

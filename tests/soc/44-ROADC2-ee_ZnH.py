@@ -45,19 +45,19 @@ general_sf.gtensor = True
 class KnownValues(unittest.TestCase):
 
     def test_pyscf(self):
-        self.assertAlmostEqual(E[0],   0.1044581338, 5)
-        self.assertAlmostEqual(E[1],   0.1044581338, 5)
+        self.assertAlmostEqual(E[0],   0.1044581334, 5)
+        self.assertAlmostEqual(E[1],   0.1044581335, 5)
 
     def test_prism(self):
 
         en_soc, properties = general_sf.run_soc()
 
-        self.assertAlmostEqual(en_soc[0], -1792.197376844373, 5)
-        self.assertAlmostEqual(en_soc[1], -1792.197376844373, 5)
-        self.assertAlmostEqual(en_soc[2], -1792.093622251349, 5)
-        self.assertAlmostEqual(en_soc[3], -1792.093622251348, 5)
-        self.assertAlmostEqual(en_soc[4], -1792.092196400922, 5)
-        self.assertAlmostEqual(en_soc[5], -1792.092196400920, 5)
+        self.assertAlmostEqual(en_soc[0], -1792.197376843714, 5)
+        self.assertAlmostEqual(en_soc[1], -1792.197376843713, 5)
+        self.assertAlmostEqual(en_soc[2], -1792.093622251041, 5)
+        self.assertAlmostEqual(en_soc[3], -1792.093622251039, 5)
+        self.assertAlmostEqual(en_soc[4], -1792.092196400610, 5)
+        self.assertAlmostEqual(en_soc[5], -1792.092196400609, 5)
 
         g_factor_all = general_sf.properties_soc["g-factors"]
         g_factor = g_factor_all[0]
