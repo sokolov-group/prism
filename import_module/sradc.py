@@ -38,6 +38,7 @@ def collect_sf(sradc_prism):
 
     # Get S quantum number:
     if sradc_prism.get_spin_square:
+        sradc_prism.log.info("Use get_spin_square to find S quantum number")
         spin_square, evec_ne = sradc_prism.get_spin_square(sradc_prism.adc)
         S_old_total = (-1 + ( 1 + 4*spin_square)**(1/2) ) /2 
 
