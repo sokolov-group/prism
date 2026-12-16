@@ -1,0 +1,16 @@
+converged SCF energy = -113.868553006971
+SCF energy: -113.868553
+
+
+WARN: Mulitple states found in CASCI solver. First state is used to compute the Fock matrix and natural orbitals in active space.
+
+CASCI state   0  E = -113.871459716142  E(CI) = -11.0841900406694  S^2 = 0.0000000
+CASCI state   1  E = -113.615739150329  E(CI) = -10.8284694748564  S^2 = 2.0000000
+CASCI state   2  E = -113.607666048431  E(CI) = -10.8203963729582  S^2 = 0.0000000
+CASCI state   3  E = -113.546580328544  E(CI) = -10.7593106530714  S^2 = 2.0000000
+CASCI state   4  E = -113.543201245645  E(CI) = -10.7559315701717  S^2 = 0.0000000
+CASCI state   5  E = -113.542734164271  E(CI) = -10.7554644887980  S^2 = 2.0000000
+CASCI state   6  E = -113.517702713778  E(CI) = -10.7304330383053  S^2 = 2.0000000
+CASCI state   7  E = -113.514823411752  E(CI) = -10.7275537362786  S^2 = 0.0000000
+CASCI state   8  E = -113.458353808777  E(CI) = -10.6710841333042  S^2 = 0.0000000
+NEVPT2 attachment-detachment density test

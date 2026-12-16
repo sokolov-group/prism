@@ -1,0 +1,13 @@
+converged SCF energy = -113.868553006971
+SCF energy: -113.868553
+
+CASSCF energy = -113.775470382544
+CASCI E = -113.775470382544  E(CI) = -12.5866561970758  S^2 = 1.2000000
+CASCI state-averaged energy = -113.775470382544
+CASCI energy for each state
+  State 0 weight 0.2  E = -113.9276830826 S^2 = 0.0000000
+  State 1 weight 0.2  E = -113.793263435042 S^2 = 2.0000000
+  State 2 weight 0.2  E = -113.778717285153 S^2 = 0.0000000
+  State 3 weight 0.2  E = -113.72302486446 S^2 = 2.0000000
+  State 4 weight 0.2  E = -113.654663245463 S^2 = 2.0000000
+NEVPT2 attachment-detachment density test
