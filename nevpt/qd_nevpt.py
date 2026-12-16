@@ -252,6 +252,9 @@ def diagonalize_eff_H(method):
     # print intruder states for qd-nevpt2
     check_intruder_states(method, dim, h_eff, t1)
 
+    # For pump probe 
+    method.h_eff = h_eff.copy()
+
     h_eval, h_evec = np.linalg.eigh(h_eff)
 
     return h_eval, h_evec

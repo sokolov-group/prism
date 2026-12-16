@@ -1,0 +1,91 @@
+import unittest
+import numpy as np
+
+import pyscf.gto
+import pyscf.scf
+import pyscf.mcscf
+
+import prism.interface
+import prism.nevpt
+
+from prism.tools.trans_prop import compute_ad_density
+
+mol = pyscf.gto.Mole()
+
+mol.atom = [
+    ['C', (0.0000000,  0.0000000, -0.6133791)],
+    ['O', (0.0000000,  0.0000000,  0.6060734)],
+    ['H', (0.0000000,  0.9391300, -1.1555819)],
+    ['H', (0.0000000, -0.9391300, -1.1555819)]
+]
+
+mol.basis = '6-31+G*'
+mol.spin = 0
+mol.verbose = 0
+mol.build()
+
+# RHF calculation
+mf = pyscf.scf.RHF(mol)
+mf.conv_tol = 1e-12
+ehf = mf.scf()
+
+# MS-CASCI calculation
+n_states = 9
+
+mc = pyscf.mcscf.CASCI(mf, 6, 6)
+mc.fcisolver.nroots = n_states
+
+emc = mc.casci()[0]
+
+# NEVPT2 calculation
+interface = prism.interface.PYSCF(mf, mc, backend='opt_einsum')
+
+nevpt = prism.nevpt.NEVPT(interface)
+nevpt.compute_singles_amplitudes = False
+
+# Enable attachment and detachment densities
+nevpt.ad_density = True
+nevpt.ad_density_cube = False
+
+
+class KnownValues(unittest.TestCase):
+
+    def test_ad_density(self):
+
+        e_tot, e_corr, osc = nevpt.kernel()
+
+        # Compute state-specific density matrices
+        rdm = nevpt.make_rdm1()
+
+        if rdm.ndim == 4:
+            rdm = np.array([rdm[i, i] for i in range(n_states)])
+
+        for state in range(1, n_states):
+
+            de_density, at_density = compute_ad_density(
+                interface, rdm, state, (20, 20, 20),
+                ad_density_cube=False
+            )
+
+            # Original density difference
+            delta = rdm[state].real - rdm[0].real
+
+            # Verify density difference reconstruction
+            self.assertTrue(
+                np.allclose(delta, at_density - de_density)
+            )
+
+            # Verify conservation of electron number
+            self.assertAlmostEqual(
+                np.trace(de_density), np.trace(at_density), 7
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+
+
+
+

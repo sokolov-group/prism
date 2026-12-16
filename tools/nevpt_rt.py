@@ -165,7 +165,6 @@ def compute_init_cond_eigenstate(nevpt, evec_shape):
 
     return init_cond
 
-
 def exact_propagator(nevpt, wfn, H_eff):
 
     time_step = nevpt.time_step
