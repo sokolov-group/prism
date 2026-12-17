@@ -173,7 +173,7 @@ class PYSCF:
         # Use spin electron:
         self.ref_wfn_spin_mult =  [int(mf.mol.spin+1)]
         self.ref_wfn_deg = [int(mf.mol.spin+1)]
-
+        self.mo_scf = self.mo 
         self.ovlp = mf.get_ovlp(mf.mol)
 
         self.reference_df = getattr(mf, "with_df", None)
@@ -209,7 +209,7 @@ class PYSCF:
         self.ref_wfn_deg = [int(mf.mol.spin+1)]
         
 
-        self.mo_scf = self.mo[0] # Take mo_a
+        self.mo_scf = self.mo 
         self.ovlp = mf.get_ovlp(mf.mol)
 
         self.reference_df = getattr(mf, "with_df", None)
