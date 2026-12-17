@@ -286,7 +286,7 @@ def mag_dip(interface, rdm_sf, S, origin_type = 'charge'):
         origin_type = origin_type.lower()
 
     if origin_type == 'charge':
-        origin = [ 0, 0 ,0]
+        origin = np.zeros(3)
         total_charge = 0
         for atm in range(mol.natm):
             origin += mol.atom_coord(atm) * mol.atom_charge(atm)
