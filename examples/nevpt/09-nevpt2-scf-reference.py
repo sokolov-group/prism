@@ -30,7 +30,7 @@ mf_radical = pyscf.scf.ROHF(mol)
 mf_radical.kernel()
 
 # ROHF Reference -> minimal active space CASCI -> NEVPT2 Calculation
-interface = prism.interface.PYSCF(mf_radical, backend = 'opt_einsum')
+interface = prism.interface.PYSCF(mf_radical, backend = 'opt_einsum', rohf_mcscf = True)
 nevpt = prism.nevpt.NEVPT(interface)
 e_tot, e_corr, osc = nevpt.kernel()
 

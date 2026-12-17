@@ -1,0 +1,296 @@
+#INFO: **** input file is /home/chiang.272/prism/tests/adc_new/30-UADC2X-ip_Cl.py ****
+import unittest
+import numpy as np
+import pyscf.gto
+import pyscf.scf
+from pyscf import adc
+from pyscf import scf
+import prism.interface
+
+
+np.set_printoptions(suppress=True)
+
+mol = pyscf.gto.Mole()
+mol.atom = [
+            ['Cl', (0.0, 0.0, 0.0)]]
+mol.basis = 'def2-tzvp'
+mol.symmetry = False
+mol.spin = 0
+mol.verbose = 4
+mol.charge = -1
+mol.build()
+
+
+mf = scf.UHF(mol).x2c()
+mf.conv_tol = 1e-12
+mf.kernel()
+
+myadc = adc.ADC(mf)
+myadc.method_type = "ip"
+myadc.method = "adc(2)-X"
+myadc.conv_tol = 1e-12
+myadc.tol_residual = 1e-6
+myadc.compute_spin_square = True
+myadc.approx_trans_moments = False
+E,U,P,X = myadc.kernel(nroots=6)
+
+interface = prism.interface.PYSCF(mf)
+adc_prism = interface.import_sradc(myadc)
+general_sf = adc_prism.init_soc()
+general_sf.soc = "BP"
+
+
+class KnownValues(unittest.TestCase):
+
+    def test_pyscf(self):
+        self.assertAlmostEqual(E[0],   0.0994577602  , 5)
+        self.assertAlmostEqual(E[1],   0.0994577602  , 5)
+        self.assertAlmostEqual(E[2],   0.0994577602  , 5)
+        self.assertAlmostEqual(E[3],   0.0994577602  , 5)
+        self.assertAlmostEqual(E[4],   0.0994577602  , 5)
+        self.assertAlmostEqual(E[5],   0.0994577602  , 5)
+
+
+
+        
+
+    def test_prism(self):
+
+        en_soc, properties = general_sf.run_soc()
+
+        self.assertAlmostEqual(en_soc[0],     0.098079406981   , 5)
+        self.assertAlmostEqual(en_soc[1],     0.098079406981   , 5)
+        self.assertAlmostEqual(en_soc[2],     0.098079406992   , 5)
+        self.assertAlmostEqual(en_soc[3],     0.098079406992   , 5)
+        self.assertAlmostEqual(en_soc[4],     0.102214466669   , 5)
+        self.assertAlmostEqual(en_soc[5],     0.102214466669   , 5)
+  
+
+
+
+
+
+        
+
+
+if __name__ == "__main__":
+    print("ADC-ip test")
+    unittest.main()
+#INFO: ******************** input file end ********************
+
+
+System: uname_result(system='Linux', node='asccbc-nc206140.asc.ohio-state.edu', release='4.18.0-553.184.1.el8_10.x86_64', version='#1 SMP Wed Nov 4 00:21:12 EST 2026', machine='x86_64')  Threads 24
+Python 3.9.25 (main, Nov  3 2025, 22:33:05) 
+[GCC 11.2.0]
+numpy 2.0.1  scipy 1.13.1  h5py 3.14.0
+Date: Tue Dec 15 15:10:45 2026
+PySCF version 2.15.0
+PySCF path  /home/chiang.272/pyscf
+GIT ORIG_HEAD c3b9dd5d1e55c53f638c02400210bde4cab8ba68
+GIT HEAD (branch master) c3b9dd5d1e55c53f638c02400210bde4cab8ba68
+PySCF extension path  /home/chiang.272/pyscf
+
+[ENV] PYSCF_EXT_PATH /home/chiang.272:/home/chiang.272/pyscf
+[CONFIG] conf_file None
+[INPUT] verbose = 4
+[INPUT] num. atoms = 1
+[INPUT] num. electrons = 18
+[INPUT] charge = -1
+[INPUT] spin (= nelec alpha-beta = 2S) = 0
+[INPUT] symmetry False subgroup None
+[INPUT] Mole.unit = angstrom
+[INPUT] Symbol           X                Y                Z      unit          X                Y                Z       unit  Magmom
+[INPUT]  1 Cl     0.000000000000   0.000000000000   0.000000000000 AA    0.000000000000   0.000000000000   0.000000000000 Bohr   0.0
+
+nuclear repulsion = 0
+number of shells = 13
+number of NR pGTOs = 63
+number of NR cGTOs = 37
+basis = def2-tzvp
+ecp = {}
+CPU time:         2.63
+
+
+******** <class 'pyscf.x2c.sfx2c1e.sfX2C1eUHF'> ********
+method = sfX2C1eUHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-12
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /scratch/local/tmpep01e_2r
+max_memory 4000 MB (current use 99 MB)
+number electrons alpha = 9  beta = 9
+
+
+******** <class 'pyscf.x2c.sfx2c1e.SpinFreeX2CHelper'> ********
+approx = 1e
+xuncontract = 1
+Set gradient conv threshold to 1e-06
+init E= -460.498475112987
+  alpha nocc = 9  HOMO = -0.436170810774179  LUMO = 0.476467327303526
+  beta  nocc = 9  HOMO = -0.436170810774179  LUMO = 0.476467327303526
+  HOMO = -0.436170810774  LUMO = 0.476467327304  gap/eV = 24.83415
+cycle= 1 E= -460.766419701545  delta_E= -0.268  |g|= 0.24  |ddm|= 0.265
+  alpha nocc = 9  HOMO = -0.0559373984323466  LUMO = 0.808384631147503
+  beta  nocc = 9  HOMO = -0.0559373984323466  LUMO = 0.808384631147503
+  HOMO = -0.0559373984323  LUMO = 0.808384631148  gap/eV = 23.51940
+cycle= 2 E= -460.800150446361  delta_E= -0.0337  |g|= 0.114  |ddm|= 0.452
+  alpha nocc = 9  HOMO = -0.122913213863607  LUMO = 0.777989955435841
+  beta  nocc = 9  HOMO = -0.122913213863607  LUMO = 0.777989955435841
+  HOMO = -0.122913213864  LUMO = 0.777989955436  gap/eV = 24.51482
+cycle= 3 E= -460.804154184313  delta_E= -0.004  |g|= 0.00731  |ddm|= 0.0875
+  alpha nocc = 9  HOMO = -0.130093783058254  LUMO = 0.775203449058458
+  beta  nocc = 9  HOMO = -0.130093783058254  LUMO = 0.775203449058458
+  HOMO = -0.130093783058  LUMO = 0.775203449058  gap/eV = 24.63439
+cycle= 4 E= -460.804170214984  delta_E= -1.6e-05  |g|= 0.000625  |ddm|= 0.00548
+  alpha nocc = 9  HOMO = -0.130591219120341  LUMO = 0.77498487590437
+  beta  nocc = 9  HOMO = -0.130591219120341  LUMO = 0.77498487590437
+  HOMO = -0.13059121912  LUMO = 0.774984875904  gap/eV = 24.64198
+cycle= 5 E= -460.804170362757  delta_E= -1.48e-07  |g|= 3.68e-05  |ddm|= 0.000874
+  alpha nocc = 9  HOMO = -0.130604017445991  LUMO = 0.774969006471458
+  beta  nocc = 9  HOMO = -0.130604017445991  LUMO = 0.774969006471458
+  HOMO = -0.130604017446  LUMO = 0.774969006471  gap/eV = 24.64190
+cycle= 6 E= -460.804170363307  delta_E= -5.5e-10  |g|= 3.81e-06  |ddm|= 6e-05
+  alpha nocc = 9  HOMO = -0.130605459400105  LUMO = 0.774968718205241
+  beta  nocc = 9  HOMO = -0.130605459400105  LUMO = 0.774968718205241
+  HOMO = -0.1306054594  LUMO = 0.774968718205  gap/eV = 24.64193
+cycle= 7 E= -460.804170363317  delta_E= -1.01e-11  |g|= 2.82e-07  |ddm|= 1.02e-05
+  alpha nocc = 9  HOMO = -0.130605458922007  LUMO = 0.774968606099382
+  beta  nocc = 9  HOMO = -0.130605458922007  LUMO = 0.774968606099382
+  HOMO = -0.130605458922  LUMO = 0.774968606099  gap/eV = 24.64193
+cycle= 8 E= -460.804170363317  delta_E= -5.68e-14  |g|= 5.51e-09  |ddm|= 7.16e-07
+  alpha nocc = 9  HOMO = -0.130605463188016  LUMO = 0.774968609828427
+  beta  nocc = 9  HOMO = -0.130605463188016  LUMO = 0.774968609828427
+  HOMO = -0.130605463188  LUMO = 0.774968609828  gap/eV = 24.64193
+Extra cycle  E= -460.804170363317  delta_E= 5.68e-14  |g|= 2.14e-09  |ddm|= 1.2e-08
+converged SCF energy = -460.804170363317  <S^2> = -1.5987212e-14  2S+1 = 1
+
+******** <class 'pyscf.adc.uadc.UADC'> ********
+max_memory 4000 MB (current use 232 MB)
+******** ADC Orbital Information ********
+Number of Frozen Occupied Alpha Orbitals: 0
+Number of Frozen Occupied Beta Orbitals: 0
+Number of Frozen Virtual Alpha Orbitals: 0
+Number of Frozen Virtual Beta Orbitals: 0
+Number of Active Occupied Alpha Orbitals: 9
+Number of Active Occupied Beta Orbitals: 9
+Number of Active Virtual Alpha Orbitals: 28
+Number of Active Virtual Beta Orbitals: 28
+*****************************************
+Reference correlation energy (doubles): -0.29419696
+MP2 correlation energy of reference state (a.u.) = -0.29419696
+
+******** <class 'pyscf.adc.uadc_ip.UADCIP'> ********
+max_space = 200
+max_cycle = 50
+conv_tol = 1e-12
+tol_residual = 1e-06
+max_memory 4000 MB (current use 374 MB)
+
+*************************************************************
+                   ADC calculation summary
+*************************************************************
+adc(2)-x root 0  |  Energy (Eh) =   0.0994577602  |  Energy (eV) =   2.70638351  |  Spec. factor = 0.91031309  |  S^2 = 0.73477865  |  conv = True
+adc(2)-x root 1  |  Energy (Eh) =   0.0994577602  |  Energy (eV) =   2.70638351  |  Spec. factor = 0.91031309  |  S^2 = 0.73477865  |  conv = True
+adc(2)-x root 2  |  Energy (Eh) =   0.0994577602  |  Energy (eV) =   2.70638351  |  Spec. factor = 0.91031309  |  S^2 = 0.58309486  |  conv = True
+adc(2)-x root 3  |  Energy (Eh) =   0.0994577602  |  Energy (eV) =   2.70638351  |  Spec. factor = 0.91031309  |  S^2 = 0.58309486  |  conv = True
+adc(2)-x root 4  |  Energy (Eh) =   0.0994577602  |  Energy (eV) =   2.70638351  |  Spec. factor = 0.91031309  |  S^2 = 0.72310155  |  conv = True
+adc(2)-x root 5  |  Energy (Eh) =   0.0994577602  |  Energy (eV) =   2.70638351  |  Spec. factor = 0.91031309  |  S^2 = 0.72310155  |  conv = True
+
+
+------------------------------------------------------------------------------
+
+            PRISM: Open-Source implementation of ab initio methods
+                    for excited states and spectroscopy
+
+                               Version 0.9
+
+                   Copyright (C) 2026 Prism Developers
+                   Contributors: Nicholas Yiching Chiang
+                                 Carlos E. V. de Moura
+                                 Nishshanka M. Lakshan
+                                 Rajat S. Majumder
+                                 Ilia M. Mazin
+                                 Donna H. Odhiambo
+                                 Bryce Pickett
+                                 James D. Serna
+                                 Alexander Yu. Sokolov
+
+            Unless required by applicable law or agreed to in
+            writing, software distributed under the GNU General
+            Public License v3.0 and is distributed on an "AS IS"
+            BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+            either express or implied.
+
+            See the License for the specific language governing
+            permissions and limitations.
+
+            Available at https://github.com/sokolov-group/prism
+
+------------------------------------------------------------------------------
+
+Importing Pyscf objects...
+
+Collecting reference wavefunction information...
+Reference wavefunction: unrestricted_scf
+
+
+Importing SR-ADC from PYSCF...
+Importing uadc_ip...
+Loading get_spin_square...
+
+Importing prism.import_module.SRADC...
+
+*****collect_sf*****
+S_ref_old=
+[0.49236014 0.49236014 0.4127403  0.4127403  0.4864591  0.4864591 ]
+Transforming rdm_bb in mo_a basis
+
+
+Initializing GENERAL_SF...
+ADC-ip test
+
+ms_ref is None. Obtaining ms_ref from rdm_aabb_ref...
+
+*****rotate_rdm1s_to_ms*****
+degeneracy_atol=1e-05
+deg_list=[6]
+
+WARN: Warning: S_ref is not diagonal
+
+Energy is same after rotation
+
+*****get_sf_ref*****
+Ms is diagonal
+Choicing ms_ref as positive minimum
+ms_ref=0.5
+odds electrons...
+roots_old=6
+roots_ref=3
+S_ref=[0.5, 0.5, 0.5]
+ms_ref=0.5
+E_ref=[0.09945776021558943, 0.09945776020891342, 0.09945776021771223]
+Performing state-interaction spin–orbit coupling calculation within spin-free framework...
+Calculating Wigner 1-RDM...
+> CPU time for total bp calculation      5.53 sec, wall time      0.93 sec
+
+Summary of state-interaction BP calculation
+Note that S is expected values. ms is is determined from the maximum-weight state.
+----------------------------------------------------------------------------------------------------------------------------- 
+  State      S      ms(weight)          E(total)          dE(a.u.)        dE(eV)      dE(nm)         dE(cm-1)      Osc Str. 
+----------------------------------------------------------------------------------------------------------------------------- 
+    1    0.500000    0.5(0.56)        0.098079406984     0.00000000       0.0000                      0.0000               
+    2    0.500000   -0.5(0.56)        0.098079406984     0.00000000       0.0000                      0.0000               
+    3    0.500000   -0.5(0.47)        0.098079406989     0.00000000       0.0000                      0.0000               
+    4    0.500000    0.5(0.47)        0.098079406989     0.00000000       0.0000                      0.0000               
+    5    0.500000   -0.5(0.33)        0.102214466669     0.00413506       0.1125   11018.7896       907.5407      0.00000000
+    6    0.500000    0.5(0.33)        0.102214466669     0.00413506       0.1125   11018.7896       907.5407      0.00000000
+-----------------------------------------------------------------------------------------------------------------------------
